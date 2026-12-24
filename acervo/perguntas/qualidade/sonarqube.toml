@@ -1,0 +1,16 @@
+item = "sonarqube"
+
+[[pergunta]]
+titulo = "O que é o quality gate e por que ele olha para o código novo?"
+avalia = "Uso que melhora sem parar o time."
+resposta = "É a condição que aprova ou reprova a análise, como cobertura mínima e nenhum problema novo grave. Aplicado ao código novo, ele impede que a dívida cresça sem exigir consertar o legado inteiro de uma vez. Com o tempo, o que é tocado melhora. Exigir número alto no total leva a testes sem asserção só para subir a cobertura."
+
+[[pergunta]]
+titulo = "O Sonar aponta 300 problemas num módulo antigo. O que você faz?"
+avalia = "Priorização por risco."
+resposta = "Não corrige tudo. Separe vulnerabilidades e defeitos dos cheiros de código e comece pelo que está em caminho crítico ou muda com frequência. Marque falso positivo com justificativa. Ligue o gate para código novo e corrija o resto quando a área for alterada, com teste antes. Correção em massa sem teste cria defeito."
+
+[[pergunta]]
+titulo = "Conte um apontamento de análise estática que revelou um defeito de verdade."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a regra, o defeito, a correção, um apontamento que você recusou e por quê. Se o uso foi só em estudo ou projeto pessoal, diga isso."

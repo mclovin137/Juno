@@ -1,0 +1,16 @@
+item = "opentelemetry"
+
+[[pergunta]]
+titulo = "Como o trace atravessa serviços que se comunicam por Kafka ou RabbitMQ?"
+avalia = "Observabilidade em sistemas assíncronos."
+resposta = "Nas chamadas HTTP, o contexto viaja no cabeçalho traceparent (padrão W3C). Em mensageria, o produtor coloca o mesmo contexto nos cabeçalhos da mensagem e o consumidor o extrai, criando um span ligado ao do produtor. As bibliotecas de instrumentação do OpenTelemetry para Kafka, RabbitMQ, Spring e Quarkus fazem isso automaticamente. Assim, no Jaeger ou no Tempo, um único trace mostra a requisição de origem, a publicação, o tempo parado na fila e o processamento no consumidor. Em lotes, o consumidor usa span links para ligar um processamento a várias mensagens de origem."
+
+[[pergunta]]
+titulo = "Os traces chegam quebrados: cada serviço aparece como um trace separado. O que você verifica?"
+avalia = "Propagação de contexto."
+resposta = "O traceparent não está sendo repassado. Verifique se os dois lados usam o mesmo propagador (W3C), se o gateway ou proxy remove o cabeçalho, se a chamada saiu por um cliente sem instrumentação e se o contexto se perdeu ao trocar de thread ou em uma fila. Depois veja a amostragem: decisões diferentes em cada serviço também deixam buracos."
+
+[[pergunta]]
+titulo = "Que diferença a instrumentação fez num diagnóstico seu?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o incidente, o que se via antes, o trecho lento, o tempo até achar a causa. Se o uso foi só em estudo ou projeto pessoal, diga isso."

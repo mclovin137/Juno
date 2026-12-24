@@ -1,0 +1,104 @@
+# Os 42 itens do perfil, na ordem de treino. O nível de uso de cada um é pessoal e fica em
+# acervo/perfil.local.toml, fora do Git. Veja o README desta pasta.
+
+[[trilha]]
+nome = "Linguagens"
+ordem = 1
+item = [
+  { id = "java", nome = "Java" },
+  { id = "python", nome = "Python" },
+  { id = "typescript", nome = "TypeScript" },
+  { id = "sql", nome = "SQL" },
+]
+
+[[trilha]]
+nome = "Back-end"
+ordem = 1
+item = [
+  { id = "spring-boot", nome = "Spring Boot" },
+  { id = "quarkus", nome = "Quarkus" },
+  { id = "java-ee", nome = "Java EE" },
+  { id = "jpa-hibernate", nome = "JPA/Hibernate" },
+  { id = "apis-rest", nome = "APIs REST" },
+]
+
+[[trilha]]
+nome = "Mensageria"
+ordem = 2
+item = [
+  { id = "kafka", nome = "Kafka" },
+  { id = "rabbitmq", nome = "RabbitMQ" },
+]
+
+[[trilha]]
+nome = "Arquitetura"
+ordem = 2
+item = [
+  { id = "microsservicos", nome = "Microsserviços" },
+  { id = "eventos", nome = "Eventos" },
+  { id = "saga", nome = "SAGA" },
+  { id = "ddd", nome = "DDD" },
+  { id = "clean-architecture", nome = "Clean Architecture" },
+]
+
+[[trilha]]
+nome = "Banco e busca"
+ordem = 2
+item = [
+  { id = "postgresql", nome = "PostgreSQL" },
+  { id = "oracle", nome = "Oracle" },
+  { id = "elasticsearch", nome = "Elasticsearch" },
+]
+
+[[trilha]]
+nome = "Cloud e DevOps"
+ordem = 3
+item = [
+  { id = "aws", nome = "AWS" },
+  { id = "docker", nome = "Docker" },
+  { id = "kubernetes", nome = "Kubernetes" },
+  { id = "github-actions", nome = "GitHub Actions" },
+]
+
+[[trilha]]
+nome = "Observabilidade"
+ordem = 3
+item = [
+  { id = "opentelemetry", nome = "OpenTelemetry" },
+  { id = "jaeger", nome = "Jaeger" },
+  { id = "loki", nome = "Loki" },
+  { id = "prometheus", nome = "Prometheus" },
+  { id = "grafana", nome = "Grafana" },
+]
+
+[[trilha]]
+nome = "Qualidade"
+ordem = 3
+item = [
+  { id = "tdd", nome = "TDD" },
+  { id = "junit", nome = "JUnit" },
+  { id = "mockito", nome = "Mockito" },
+  { id = "playwright", nome = "Playwright" },
+  { id = "sonarqube", nome = "SonarQube" },
+]
+
+[[trilha]]
+nome = "IA aplicada"
+ordem = 4
+item = [
+  { id = "langchain", nome = "LangChain" },
+  { id = "llms", nome = "LLMs" },
+  { id = "rag", nome = "RAG" },
+  { id = "fine-tuning", nome = "Fine-tuning" },
+  { id = "tensorflow", nome = "TensorFlow" },
+  { id = "bancos-vetoriais", nome = "Bancos vetoriais" },
+  { id = "agentes", nome = "Agentes" },
+  { id = "claude-code", nome = "Claude Code" },
+]
+
+[[trilha]]
+nome = "Front-end"
+ordem = 4
+item = [
+  { id = "angular", nome = "Angular" },
+]

@@ -1,0 +1,16 @@
+item = "prometheus"
+
+[[pergunta]]
+titulo = "O que são SLI, SLO e orçamento de erro, e como você os usaria?"
+avalia = "Observabilidade orientada ao usuário."
+resposta = "Um SLI é uma medida do serviço do ponto de vista de quem usa: a fração de requisições bem-sucedidas, ou mais rápidas que 300 ms. O SLO é a meta para esse indicador numa janela: 99,5% das cotações em menos de 300 ms em 30 dias. O orçamento de erro é o quanto se pode falhar dentro da meta (0,5%). Alertas passam a ser sobre o consumo do orçamento (está queimando rápido demais?), e não sobre CPU alta, o que reduz alertas inúteis. E o orçamento orienta decisões: com orçamento sobrando, dá para arriscar mais publicações; esgotado, prioriza-se estabilidade."
+
+[[pergunta]]
+titulo = "Como você mede o p95 de latência no Prometheus e que cuidado precisa ter?"
+avalia = "Histogramas e agregação."
+resposta = "Com um histograma e histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m]))). Some os buckets de todas as instâncias antes de calcular: média de p95 de cada instância não é o p95 do serviço. O resultado depende dos buckets, então ponha limites perto da meta ou use histogramas nativos. Label com muitos valores multiplica as séries."
+
+[[pergunta]]
+titulo = "Que métrica você criou ou usou para tomar uma decisão?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a pergunta, o tipo da métrica, o alerta, a decisão tomada. Se o uso foi só em estudo ou projeto pessoal, diga isso."

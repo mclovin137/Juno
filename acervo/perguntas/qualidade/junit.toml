@@ -1,0 +1,16 @@
+item = "junit"
+
+[[pergunta]]
+titulo = "Como funciona o ciclo de vida de um teste no JUnit 5?"
+avalia = "Isolamento entre testes."
+resposta = "Por padrão, o JUnit cria uma instância da classe por método, o que evita estado compartilhado. @BeforeEach e @AfterEach rodam a cada teste; @BeforeAll e @AfterAll, uma vez, em métodos estáticos. Com @TestInstance(PER_CLASS) a instância é única e o isolamento passa a ser seu. Extensões (@ExtendWith) ligam Mockito e Spring."
+
+[[pergunta]]
+titulo = "Um teste passa sozinho e falha com a suíte completa. Como você encontra a causa?"
+avalia = "Dependência entre testes."
+resposta = "Há estado compartilhado: variável estática, banco não limpo, relógio, porta, arquivo ou ordem de execução. Rode em ordem aleatória com semente fixa e reduza a suíte até achar o par. Corrija isolando o recurso: dados por teste, relógio injetado, transação desfeita. Marcar como instável e repetir só esconde o problema."
+
+[[pergunta]]
+titulo = "Que teste seu já evitou um defeito em produção?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a regra, o tipo de teste, como falhou, por que revisão manual não pegaria. Se o uso foi só em estudo ou projeto pessoal, diga isso."

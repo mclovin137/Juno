@@ -1,0 +1,16 @@
+item = "grafana"
+
+[[pergunta]]
+titulo = "O que um bom painel de serviço mostra primeiro?"
+avalia = "Painel que responde a uma pergunta."
+resposta = "Primeiro, se o usuário está sendo atendido: taxa de requisições, erros e latência (RED). Depois, a saturação dos recursos: CPU, memória, pool de conexões, fila (USE). Marque as publicações na linha do tempo e ligue o painel aos traces e logs. Painel com 40 gráficos sem ordem não ajuda às 3 da manhã."
+
+[[pergunta]]
+titulo = "Um alerta dispara toda noite e ninguém age. O que você faz?"
+avalia = "Qualidade de alertas."
+resposta = "Alerta sem ação é ruído e ensina a ignorar os outros. Descubra se há impacto no usuário. Se for um job noturno esperado, mude a condição ou silencie no horário. Prefira alertar por sintoma e por consumo do orçamento de erro, com duração mínima. Todo alerta que acorda alguém precisa de um dono e de um roteiro do que fazer."
+
+[[pergunta]]
+titulo = "Conte um painel ou alerta que mudou a rotina do time."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: quem usava, a decisão que ele apoia, um falso alarme corrigido. Se o uso foi só em estudo ou projeto pessoal, diga isso."

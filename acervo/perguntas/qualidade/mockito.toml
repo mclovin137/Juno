@@ -1,0 +1,16 @@
+item = "mockito"
+
+[[pergunta]]
+titulo = "Quando usar mock e quando usar o objeto real?"
+avalia = "Critério, e não ferramenta."
+resposta = "Use mock na fronteira que você não controla ou que é lenta: API externa, envio de e-mail, relógio. Use o objeto real para regras e valores do domínio. Mock demais prende o teste à implementação: uma refatoração quebra tudo sem mudar o comportamento. Para o banco, um teste com Testcontainers prova mais do que um repositório simulado."
+
+[[pergunta]]
+titulo = "O teste usa when() num spy e o método real é executado. Por quê?"
+avalia = "Diferença entre mock e spy."
+resposta = "No spy, when(spy.metodo()) chama o método real para então registrar o retorno. Use doReturn(valor).when(spy).metodo(). E desconfie: precisar de spy costuma indicar que a classe faz coisas demais, e que uma parte deveria ser outra dependência."
+
+[[pergunta]]
+titulo = "Mostre um teste seu que ficou melhor ao trocar mocks por outra abordagem."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o que o mock escondia, a troca, o que o teste passou a provar. Se o uso foi só em estudo ou projeto pessoal, diga isso."

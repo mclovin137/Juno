@@ -1,0 +1,16 @@
+item = "sql"
+
+[[pergunta]]
+titulo = "Qual a diferença entre WHERE e HAVING, e em que ordem a consulta é avaliada?"
+avalia = "Modelo lógico de uma consulta."
+resposta = "A ordem lógica é FROM e JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY e LIMIT. WHERE filtra linhas antes de agrupar; HAVING filtra grupos depois. Por isso um alias do SELECT não pode ser usado no WHERE, e filtrar no WHERE o que não depende de agregação reduz o trabalho do agrupamento."
+
+[[pergunta]]
+titulo = "Lock otimista ou pessimista: como evitar atualizações perdidas no banco?"
+avalia = "Concorrência na camada de dados, frequente em finanças e logística."
+resposta = "O lock pessimista bloqueia a linha na leitura (SELECT … FOR UPDATE, @Lock(PESSIMISTIC_WRITE)): quem chega depois espera. É bom quando a disputa é alta e o conflito é caro, como o saldo de uma conta. O lock otimista não bloqueia: grava com uma coluna de versão (@Version no JPA) e, se outro gravou antes, a atualização falha (OptimisticLockException) e a operação é repetida ou o usuário é avisado. É bom quando conflitos são raros, como na edição de um cadastro. Uma terceira opção, muitas vezes a melhor, é a operação atômica no banco: UPDATE conta SET saldo = saldo -:v WHERE id =:id AND saldo >=:v, que valida e altera numa única instrução."
+
+[[pergunta]]
+titulo = "Conte uma consulta que você deixou mais rápida."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: tempo antes e depois, o plano de execução, a causa, a correção e o custo dela na escrita. Se o uso foi só em estudo ou projeto pessoal, diga isso."
