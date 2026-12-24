@@ -26,7 +26,7 @@ def avaliar_star(historia: Mapping[str, str]) -> tuple[str, list[str]]:
 
 def sortear(cartoes: Sequence[Mapping], semente: str, itens: Sequence[str] = ()) -> list[str]:
     """Um problema, cinco perguntas (da vaga, se houver) e uma comportamental."""
-    sorteio = Random(semente)
+    sorteio = Random(semente)  # nosec B311
 
     def tirar(tipo: str, quantos: int) -> list[str]:
         ids = sorted(c["id"] for c in cartoes if c["tipo"] == tipo)

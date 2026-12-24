@@ -22,3 +22,5 @@ python_modules/
 .pytest_cache/
 .hypothesis/
 *.egg-info/
+# Exportação tem dados pessoais
+*copia*.json
