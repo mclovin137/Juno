@@ -1,0 +1,16 @@
+item = "typescript"
+
+[[pergunta]]
+titulo = "Qual a diferença entre any, unknown e never?"
+avalia = "Segurança de tipos na prática."
+resposta = "any desliga a checagem: aceita tudo e contamina o que toca. unknown também aceita tudo, mas obriga a verificar o tipo antes de usar, por isso serve para dados externos. never é o tipo sem valores: aparece em função que nunca retorna e no default de um switch que já tratou todos os casos, o que faz o compilador avisar quando surge um caso novo."
+
+[[pergunta]]
+titulo = "A API devolve um campo a menos, o TypeScript compila e a tela quebra. Por quê, e como evitar?"
+avalia = "Saber que os tipos somem em tempo de execução."
+resposta = "Os tipos existem só na compilação: um as Pedido sobre a resposta é uma promessa, não uma verificação. Valide na fronteira, com um esquema (Zod, por exemplo) ou uma função de guarda, e derive o tipo do esquema. Gerar os tipos pelo OpenAPI ajuda a manter os dois lados iguais, e um teste de contrato avisa antes da publicação."
+
+[[pergunta]]
+titulo = "Conte um erro que os tipos evitaram ou deixaram passar num projeto seu."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o contexto, o tipo envolvido, como descobriu, o que mudou depois. Se o uso foi só em estudo ou projeto pessoal, diga isso."

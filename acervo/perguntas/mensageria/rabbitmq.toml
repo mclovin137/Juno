@@ -1,0 +1,16 @@
+item = "rabbitmq"
+
+[[pergunta]]
+titulo = "Como você garante que nenhuma mensagem se perca no RabbitMQ?"
+avalia = "Conhecimento das garantias de entrega de ponta a ponta."
+resposta = "Perda pode acontecer em três pontos, e cada um tem a sua proteção: Produtor → broker: publisher confirms (o broker confirma que recebeu) e mensagens persistentes. Para não perder entre salvar no banco e publicar, uso o padrão outbox. No broker: filas duráveis, de preferência quorum queues, que replicam em vários nós. Broker → consumidor: ack manual só depois de processar; se o consumidor cair, a mensagem volta. Erros vão para retry com backoff e depois para uma DLQ, com alerta. Como a entrega passa a ser “pelo menos uma vez”, o consumidor precisa ser idempotente."
+
+[[pergunta]]
+titulo = "Como tratar mensagens que falham sempre (poison messages)?"
+avalia = "Operação real de mensageria."
+resposta = "Separo erros transitórios (banco fora, timeout), que merecem retentativa com espera crescente, dos permanentes (payload inválido, regra violada), que nunca vão dar certo. Depois de N tentativas, ou imediatamente para os permanentes, a mensagem vai para uma fila de mensagens mortas (DLQ), com o motivo e o stack trace nos cabeçalhos, e um alerta é disparado. No RabbitMQ, isso se faz com dead-letter exchange e filas de espera com TTL para o atraso; no Kafka, com tópicos de retry e de DLT (o Spring Kafka tem o DefaultErrorHandler e o @RetryableTopic). Da DLQ, a mensagem é corrigida e reprocessada por uma ferramenta, de forma idempotente."
+
+[[pergunta]]
+titulo = "Descreva um fluxo com RabbitMQ em que você trabalhou e uma falha que ele teve."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: exchange e filas, confirmação, prefetch, a falha, como foi detectada e o que mudou. Se o uso foi só em estudo ou projeto pessoal, diga isso."

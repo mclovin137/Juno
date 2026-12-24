@@ -1,0 +1,73 @@
+# Perguntas comportamentais. A competência liga a pergunta às histórias STAR.
+
+[[pergunta]]
+titulo = "Conte sobre o problema técnico mais difícil que você resolveu."
+competencia = "problema difícil"
+avalia = "Profundidade técnica e método."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre um erro seu que chegou à produção."
+competencia = "erro"
+avalia = "Responsabilidade e o que mudou depois."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma discordância técnica com alguém do time."
+competencia = "conflito"
+avalia = "Ouvir, argumentar com dados e seguir a decisão."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma entrega com prazo muito apertado."
+competencia = "prazo"
+avalia = "Corte de escopo negociado, e não só esforço."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma melhoria que você propôs sem ninguém pedir."
+competencia = "iniciativa"
+avalia = "Percepção do problema e convencimento."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma vez em que você ajudou alguém a evoluir."
+competencia = "colaboração"
+avalia = "Escuta, tempo dedicado e resultado da pessoa."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre um trabalho com requisitos confusos."
+competencia = "ambiguidade"
+avalia = "Perguntas certas e entrega em partes."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma crítica dura que você recebeu."
+competencia = "aprendizado"
+avalia = "Reação e mudança concreta."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma tecnologia que você precisou aprender rápido."
+competencia = "aprendizado"
+avalia = "Método de estudo e uso real."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma decisão que você tomou com pouca informação."
+competencia = "ambiguidade"
+avalia = "Risco assumido e plano para voltar atrás."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma mudança que você fez num sistema antigo e arriscado."
+competencia = "problema difícil"
+avalia = "Segurança na mudança e testes."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
+
+[[pergunta]]
+titulo = "Conte sobre uma entrega que não deu certo."
+competencia = "erro"
+avalia = "Análise honesta, sem culpar outras pessoas."
+resposta = "Use uma história pronta: situação e tarefa em 30 segundos, a sua ação em 60 e o resultado com número em 30."
