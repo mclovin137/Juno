@@ -187,6 +187,20 @@ async def hoje(banco: Banco, dia: date, minutos: int) -> list[dict]:
     ]
 
 
+async def estudar(banco: Banco, assunto: str, busca: str) -> list[dict]:
+    """Perguntas e respostas para leitura. Não registra tentativa nem mexe na agenda."""
+    linhas = await banco.ler(
+        """SELECT c.id, c.conteudo, coalesce(i.nome, 'Conversa') AS item
+           FROM cartao c LEFT JOIN item_perfil i ON i.id = c.item_id
+           WHERE c.ativo = 1 AND c.tipo != 'problema'
+             AND (?1 ->> 'assunto' = '' OR coalesce(i.trilha, 'Conversa') = ?1 ->> 'assunto')
+             AND (?1 ->> 'busca' = '' OR instr(lower(c.conteudo), lower(?1 ->> 'busca')) > 0)
+           ORDER BY coalesce(i.ordem, 0), i.trilha, i.rowid, c.tipo DESC, c.posicao""",
+        {"assunto": assunto, "busca": busca},
+    )
+    return [{**x, "conteudo": json.loads(x["conteudo"])} for x in linhas]
+
+
 async def cobertura(banco: Banco) -> list[dict]:
     """Um item está coberto quando todas as perguntas ativas dele foram respondidas."""
     return await banco.ler(

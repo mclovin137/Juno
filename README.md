@@ -5,6 +5,7 @@ Treino para entrevistas de desenvolvimento, com repetição espaçada. Você diz
 - **146 perguntas** com resposta-modelo, em 42 itens: Java, Spring, Kafka, arquitetura, nuvem, IA e outros
 - **24 algoritmos** em Java e Python, com casos de teste, mais 4 exercícios de SQL e TypeScript
 - **Simulado** em três formatos: código, conversa técnica e conversa com o RH, geral ou por vaga
+- **Estudar:** todas as perguntas e respostas por assunto, com busca
 - **Histórias STAR** e registro das perguntas reais
 - Perguntas e Python no celular; Java, SQL e TypeScript no computador
 

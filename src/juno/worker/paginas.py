@@ -1,12 +1,14 @@
 """Páginas do Juno. Só apresentação: recebem dados prontos e devolvem HTML."""
 
 from collections.abc import Sequence
+from urllib.parse import urlencode
 
 from juno.nucleo.entrevista import CAMPOS, ROTULOS
 from juno.worker.html import Marcacao, h, juntar
 
 MENU = {
     "/": "Hoje",
+    "/estudar": "Estudar",
     "/progresso": "Progresso",
     "/historias": "Histórias",
     "/reais": "Reais",
@@ -225,6 +227,47 @@ def tabela(titulos: Sequence[str], linhas: list[Sequence[object]]) -> Marcacao:
     corpo = [h("tr", [h("td", c) for c in linha]) for linha in linhas]
     cabeca = h("thead", h("tr", [h("th", t, scope="col") for t in titulos]))
     return h("div", h("table", cabeca, h("tbody", corpo)), class_="rolagem")
+
+
+def estudar(lista: list[dict], assuntos: list[str], atual: str, busca: str) -> str:
+    links = [
+        h(
+            "a",
+            a,
+            href=f"/estudar?{urlencode({'assunto': a})}",
+            aria_current="true" if a == atual and not busca else None,
+        )
+        for a in assuntos
+    ]
+    perguntas = [
+        h(
+            "details",
+            h("summary", h("span", c["item"], class_="rotulo"), h("strong", dados["titulo"])),
+            [h("h2", "Sua resposta"), h("p", dados["minha"], class_="texto")] if "minha" in dados else None,
+            h("h2", "Resposta-modelo"),
+            h("p", dados["resposta"], class_="texto"),
+            [h("h2", "O que soa sênior"), h("ul", [h("li", p) for p in dados["pontos"]])]
+            if "pontos" in dados
+            else None,
+            class_="leitura",
+        )
+        for c in lista
+        for dados in [c["conteudo"]]
+    ]
+    return pagina(
+        "Estudar",
+        h(
+            "form",
+            campo("Buscar em todas", "busca", busca, type="search", maxlength=80),
+            h("button", "Buscar"),
+            method="get",
+            action="/estudar",
+        ),
+        h("div", links, class_="assuntos", role="group", aria_label="Assunto"),
+        h("p", f"{len(lista)} perguntas" + (f" com “{busca}”." if busca else "."), class_="nota"),
+        perguntas,
+        atual="/estudar",
+    )
 
 
 def progresso(itens: list[dict], grupos: list[dict], vagas: list[dict], hoje_iso: str) -> str:

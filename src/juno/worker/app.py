@@ -202,6 +202,19 @@ async def progresso(request: Request) -> str:
     return paginas.progresso(await servico.cobertura(banco), await servico.desempenho(banco), vagas, dia)
 
 
+@rotas.get("/estudar", response_class=HTMLResponse)
+async def estudar(
+    request: Request,
+    assunto: Annotated[str, Query(max_length=60)] = "Conversa",
+    busca: Annotated[str, Query(max_length=80)] = "",
+) -> str:
+    banco, busca = request.state.banco, busca.strip()
+    trilhas = await banco.ler("SELECT trilha FROM item_perfil GROUP BY trilha ORDER BY min(ordem), min(rowid)")
+    # A busca olha todos os assuntos, para achar sem saber onde está.
+    achadas = await servico.estudar(banco, "" if busca else assunto, busca)
+    return paginas.estudar(achadas, ["Conversa", *(t["trilha"] for t in trilhas)], assunto, busca)
+
+
 @rotas.post("/vagas")
 async def salvar_vaga(request: Request, campos: Campos) -> RedirectResponse:
     dados = textos(campos, ["nome", "ate"], limite=100)
