@@ -244,25 +244,35 @@ def test_token_nao_vai_por_http_aberto(juno):
     assert "https" in juno("configurar", "http://exemplo.com", codigo=1)
 
 
-def test_curriculo_so_vai_para_modelo_local(juno):
+def test_curriculo_so_vai_para_modelo_local(juno, monkeypatch):
+    monkeypatch.setenv("JUNO_CHAVE_MODELO", "iris_teste")
     Path("cv.md").write_text("Experiência")
     assert "só aceito" in juno("curriculo", "cv.md", "--servidor", "https://api.exemplo.com", codigo=1)
     recebido = {}
 
+    pronta = {"choices": [{"message": {"content": "Faltam números."}}]}
+    respostas = [(200, pronta), (202, {"object": "iris.job", "id": "1"})]
+
     class Modelo(BaseHTTPRequestHandler):
         def do_POST(self):
             recebido.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            self.send_response(200)
+            recebido["chave"] = self.headers["Authorization"]
+            status, corpo = respostas.pop(0)
+            self.send_response(status)
             self.end_headers()
-            self.wfile.write(json.dumps({"choices": [{"message": {"content": "Faltam números."}}]}).encode())
+            self.wfile.write(json.dumps(corpo).encode())
 
         def log_message(self, *_):
             pass
 
     servidor = HTTPServer(("127.0.0.1", 0), Modelo)
-    threading.Thread(target=servidor.handle_request).start()
-    assert "Faltam números." in juno("curriculo", "cv.md", "--servidor", f"http://127.0.0.1:{servidor.server_port}")
+    threading.Thread(target=lambda: [servidor.handle_request() for _ in range(2)]).start()
+    endereco = f"http://127.0.0.1:{servidor.server_port}"
+    assert "Faltam números." in juno("curriculo", "cv.md", "--servidor", endereco)
     assert recebido["messages"][1]["content"] == "Experiência"
+    assert recebido["chave"] == "Bearer iris_teste"
+    # A Íris guarda o pedido quando a GPU está ocupada: ainda não há comentário.
+    assert "mais tarde" in juno("curriculo", "cv.md", "--servidor", endereco, codigo=1)
     servidor.server_close()
 
 

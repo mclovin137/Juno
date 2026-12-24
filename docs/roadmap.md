@@ -47,7 +47,7 @@ Já dá para começar com `juno servir`, sem publicar.
 
 ### Não bloqueia
 
-- Ligação direta com a Íris: depende de ela oferecer uma API. Até lá, `juno curriculo` usa um modelo local, testado só com um servidor simulado.
+- `juno curriculo` aceita a Íris local, com o perfil `revisao`. Testado com um provedor falso; falta um modelo de verdade.
 
 ## v0.1.0 — do primeiro problema ao projeto aberto · status: em revisão
 

@@ -1,6 +1,7 @@
 """Comandos do Juno no terminal."""
 
 import json
+import os
 import secrets
 import time
 import uuid
@@ -264,7 +265,10 @@ def curriculo(
         str, typer.Option(help="API compatível com OpenAI, só neste computador.")
     ] = "http://localhost:11434",
 ) -> None:
-    """Comenta o currículo com um modelo local. O texto não sai do computador."""
+    """Comenta o currículo com um modelo local. O texto não sai do computador.
+
+    Com a Íris local, use --servidor http://localhost:8088 --modelo revisao e a chave em JUNO_CHAVE_MODELO.
+    """
     if urlsplit(servidor).hostname not in LOCAIS:
         sair("O currículo tem dados pessoais: só aceito um modelo neste computador.")
     pedido = (acervo.ACERVO / "revisao_de_curriculo.md").read_text(encoding="utf-8")
@@ -272,13 +276,20 @@ def curriculo(
         {"role": "system", "content": pedido},
         {"role": "user", "content": arquivo.read_text(encoding="utf-8")},
     ]
+    chave = os.environ.get("JUNO_CHAVE_MODELO")
+    cabecalhos = {"Authorization": f"Bearer {chave}"} if chave else {}
     try:
         # trust_env=False: um proxy do ambiente levaria o texto para fora.
         with httpx.Client(trust_env=False, timeout=300) as c:
-            r = c.post(f"{servidor}/v1/chat/completions", json={"model": modelo, "messages": mensagens})
+            r = c.post(
+                f"{servidor}/v1/chat/completions", json={"model": modelo, "messages": mensagens}, headers=cabecalhos
+            )
         r.raise_for_status()
     except httpx.HTTPError as erro:
-        sair(f"O modelo local não respondeu ({erro}). Confira se o Ollama está aberto e tem {modelo}.")
+        sair(f"O modelo local não respondeu ({erro}). Confira se o servidor está aberto e tem {modelo}.")
+    # A Íris responde 202 quando guarda o pedido para depois: ainda não há comentário para mostrar.
+    if r.status_code != 200 or "choices" not in r.json():
+        sair("Nenhum modelo está livre agora. Tente de novo mais tarde.")
     typer.echo(r.json()["choices"][0]["message"]["content"])
 
 
