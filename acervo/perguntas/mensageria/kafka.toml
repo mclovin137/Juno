@@ -3,7 +3,7 @@ item = "kafka"
 [[pergunta]]
 titulo = "Como o Kafka garante ordem e como ele escala o consumo?"
 avalia = "Partições, chave e grupos."
-resposta = "A ordem vale só dentro da partição. Mensagens com a mesma chave vão para a mesma partição, então a chave define o que precisa ficar em ordem. Cada partição é lida por um único consumidor do grupo, então o número de partições é o teto de paralelismo. Aumentar partições muda o destino das chaves e quebra a ordem na transição."
+resposta = "A ordem vale só dentro da partição. Mensagens com a mesma chave vão para a mesma partição, então a chave define o que precisa ficar em ordem. Cada partição é lida por um único consumidor do grupo, então o número de partições é o teto de paralelismo. Os share groups, do Kafka 4, permitem vários consumidores por partição, mas sem garantia de ordem. Aumentar partições muda o destino das chaves e quebra a ordem na transição."
 
 [[pergunta]]
 titulo = "O atraso (lag) de um grupo cresce sem parar e há rebalanceamentos constantes. Como você investiga?"

@@ -11,8 +11,8 @@ complexidade = "O(n) tarefas, com no máximo o limite ao mesmo tempo"
 typescript = '''
 const esperar = (ms: number) => new Promise((fim) => setTimeout(fim, ms));
 
-// Devolve [resultados, máximo de tarefas simultâneas observado].
-export async function lotesEmParalelo(tempos: number[], limite: number): Promise<[number[], number]> {
+// Devolve [resultados, índices na ordem em que terminaram].
+export async function lotesEmParalelo(tempos: number[], limite: number): Promise<[number[], number[]]> {
   throw new Error("escreva aqui");
 }
 '''

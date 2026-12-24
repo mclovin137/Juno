@@ -2,7 +2,7 @@
   "funcao": "consulta",
   "esquema": "CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT); CREATE TABLE pedido (id INTEGER PRIMARY KEY, cliente_id INTEGER, valor INTEGER);",
   "casos": [
-    {"entrada": ["INSERT INTO cliente VALUES (1, 'Rui'), (2, 'Ana'), (3, 'Bia'); INSERT INTO pedido VALUES (1, 1, 10), (2, 1, 20);"], "saida": [["Ana"], ["Bia"]]},
+    {"entrada": ["INSERT INTO cliente VALUES (1, 'Rui'), (2, 'Bia'), (3, 'Ana'); INSERT INTO pedido VALUES (1, 1, 10), (2, 1, 20);"], "saida": [["Ana"], ["Bia"]]},
     {"entrada": ["INSERT INTO cliente VALUES (1, 'Rui'), (2, 'Ana'); INSERT INTO pedido VALUES (1, 1, 10), (2, NULL, 5);"], "saida": [["Ana"]]},
     {"entrada": ["INSERT INTO cliente VALUES (1, 'Rui'); INSERT INTO pedido VALUES (1, 1, 10);"], "saida": []}
   ]

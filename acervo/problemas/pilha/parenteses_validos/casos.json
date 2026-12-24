@@ -5,6 +5,8 @@
     {"entrada": ["([)]"], "saida": false},
     {"entrada": ["{[]}"], "saida": true},
     {"entrada": ["(("], "saida": false},
-    {"entrada": [""], "saida": true}
+    {"entrada": [""], "saida": true},
+    {"entrada": ["]"], "saida": false},
+    {"entrada": ["())"], "saida": false}
   ]
 }

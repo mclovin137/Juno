@@ -2,6 +2,7 @@
   "casos": [
     {"entrada": [["amor", "roma", "casa", "saca", "mora"]], "saida": [["amor", "roma", "mora"], ["casa", "saca"]]},
     {"entrada": [[""]], "saida": [[""]]},
-    {"entrada": [["a", "b"]], "saida": [["a"], ["b"]]}
+    {"entrada": [["a", "b"]], "saida": [["a"], ["b"]]},
+    {"entrada": [["aab", "abb", "aba"]], "saida": [["aab", "aba"], ["abb"]]}
   ]
 }
