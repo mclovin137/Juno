@@ -1,0 +1,16 @@
+item = "python"
+
+[[pergunta]]
+titulo = "O que é o GIL e quando threads ajudam em Python?"
+avalia = "Modelo de execução e escolha entre threads, processos e asyncio."
+resposta = "No CPython padrão, o GIL deixa uma thread por vez executar bytecode. Threads ajudam em espera de rede ou disco, porque o GIL é solto durante a espera. Para cálculo pesado, use processos ou bibliotecas nativas que soltam o GIL. Para milhares de conexões, asyncio custa menos que threads. Existe uma versão sem GIL (free-threaded) desde o Python 3.13, mas as extensões precisam ser compatíveis."
+
+[[pergunta]]
+titulo = "Uma função com a lista vazia como valor padrão devolve dados da chamada anterior. O que houve?"
+avalia = "Como o Python avalia valores padrão."
+resposta = "O valor padrão é avaliado uma vez, quando a função é definida, e o mesmo objeto é reaproveitado. Se a função altera a lista, a próxima chamada vê a alteração. A correção é usar None como padrão e criar a lista dentro da função. O mesmo erro aparece com datas: def f(dia=date.today()) congela o dia em que o programa subiu."
+
+[[pergunta]]
+titulo = "Onde você usou Python e por que não usou a linguagem principal do time?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, as bibliotecas, como foi testado e publicado, o que faria diferente. Se o uso foi só em estudo ou projeto pessoal, diga isso."

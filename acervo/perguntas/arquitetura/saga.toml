@@ -1,0 +1,16 @@
+item = "saga"
+
+[[pergunta]]
+titulo = "Qual a diferença entre saga orquestrada e coreografada?"
+avalia = "Critério de escolha entre as duas."
+resposta = "Na orquestrada, um componente comanda os passos e as compensações: o fluxo fica visível num lugar, ao custo de um ponto central. Na coreografada, cada serviço reage a eventos: menos acoplamento direto, mas o fluxo se espalha e fica difícil de seguir. Com muitos passos, desvios ou prazo, prefira orquestração. A saga não tem isolamento: outros veem estados intermediários, então use estados como PENDENTE."
+
+[[pergunta]]
+titulo = "Seu sistema de pagamentos precisa ser atômico entre microsserviços. Como garantir?"
+avalia = "A pergunta clássica de fintech: CAP, saga, outbox, idempotência, conciliação."
+resposta = "Entre serviços não existe transação ACID global, e 2PC trava recursos e não funciona com APIs externas. Então garanto atomicidade dentro de cada serviço com transação local, e entre serviços com SAGA e compensações (estorno). Cada passo grava o evento no outbox na mesma transação, o Kafka entrega com ordem por chave e os consumidores são idempotentes. O resultado é atomicidade eventual: o sistema sempre converge para “tudo feito” ou “tudo desfeito”. Por cima, uma conciliação diária com o gateway e o ledger pega o que escapou. E no timeout ambíguo (“cobrou ou não?”), consulto o status pela chave de idempotência em vez de repetir a cobrança."
+
+[[pergunta]]
+titulo = "Descreva uma transação distribuída em que você trabalhou e o que acontecia quando um passo falhava."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: os passos, a compensação, o que não dava para desfazer, como o time enxergava o andamento. Se o uso foi só em estudo ou projeto pessoal, diga isso."

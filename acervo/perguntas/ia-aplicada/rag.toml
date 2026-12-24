@@ -1,0 +1,16 @@
+item = "rag"
+
+[[pergunta]]
+titulo = "Explique RAG e como você avaliaria se um RAG está funcionando."
+avalia = "Conhecimento técnico de IA aplicada."
+resposta = "RAG (Retrieval-Augmented Generation) busca trechos relevantes nos seus documentos e os coloca no prompt, para o modelo responder com base neles e citar a fonte. O pipeline: ingestão, chunking, embeddings, índice vetorial; na consulta, embedding da pergunta, busca dos vizinhos, reranking, prompt com as fontes e geração. Avaliação: um conjunto de perguntas com respostas esperadas, medindo separadamente a recuperação (os trechos certos vieram? recall@k) e a geração (a resposta está apoiada nas fontes? é relevante? cita a origem?). E um fallback “não encontrei” quando nenhuma fonte responde."
+
+[[pergunta]]
+titulo = "O RAG responde errado com o documento certo na base. Como você separa a causa?"
+avalia = "Recuperação e geração avaliadas em separado."
+resposta = "Veja os trechos recuperados para a pergunta. Se o certo não veio, o problema é a recuperação: divisão do texto, embedding, filtro ou falta de busca por palavra; teste busca híbrida e reranking. Se veio e a resposta está errada, é a geração: instrução, excesso de trechos ou contradição entre fontes. Guarde o caso no conjunto de avaliação."
+
+[[pergunta]]
+titulo = "Descreva um RAG que você construiu e a mudança que mais melhorou o resultado."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: as fontes, a divisão, a métrica antes e depois, atualização dos documentos, acesso por usuário. Se o uso foi só em estudo ou projeto pessoal, diga isso."

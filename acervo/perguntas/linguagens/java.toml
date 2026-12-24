@@ -1,0 +1,16 @@
+item = "java"
+
+[[pergunta]]
+titulo = "Qual o contrato entre equals e hashCode, e o que acontece se ele for quebrado?"
+avalia = "Fundamento de Java que causa bugs reais."
+resposta = "Se dois objetos são iguais por equals, eles precisam ter o mesmo hashCode. O contrário não é obrigatório (colisões são permitidas). Se o contrato for quebrado, coleções baseadas em hash se comportam mal: um HashSet aceita “duplicados” e um HashMap.get não encontra uma chave que está lá, porque procura no balde errado. Outro erro clássico é usar como chave um objeto mutável e alterar um campo que entra no hash depois de inserido: o objeto fica “perdido” no mapa. Em entidades JPA, basear o equals num id gerado pelo banco causa problemas antes de persistir; use uma chave de negócio ou um id gerado na aplicação."
+
+[[pergunta]]
+titulo = "Uma aplicação Java no Kubernetes está sendo morta com OOMKilled. Como você investiga?"
+avalia = "Conhecimento de JVM em container e método."
+resposta = "Primeiro distingo os dois cenários. Se é OOMKilled do Kubernetes, o processo passou do limite do container; se é OutOfMemoryError, o heap encheu. OOMKilled: a memória do processo é heap + metaspace + pilhas das threads + code cache + buffers diretos. Verifico se o heap foi dimensionado para o container (-XX:MaxRAMPercentage, 70% a 75% costuma ser seguro), o número de threads e o uso de memória direta (Netty, NIO). jcmd <pid> VM.native_memory com NMT ligado mostra a divisão. OutOfMemoryError: habilito -XX:+HeapDumpOnOutOfMemoryError, abro o dump no Eclipse MAT e olho o dominator tree. Os culpados mais comuns são caches sem limite, coleções estáticas e carregar resultados inteiros do banco em memória. Em paralelo, olho as métricas de heap e GC no Grafana para ver se é vazamento (cresce sempre) ou pico (carga)."
+
+[[pergunta]]
+titulo = "Conte um problema que você resolveu com um recurso específico do Java, e por que ele era a escolha certa."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o recurso (stream, record, thread, coleção), a alternativa descartada, o efeito medido. Se o uso foi só em estudo ou projeto pessoal, diga isso."

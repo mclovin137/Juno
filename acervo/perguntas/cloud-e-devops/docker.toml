@@ -1,0 +1,16 @@
+item = "docker"
+
+[[pergunta]]
+titulo = "Como você escreve um Dockerfile bom para uma aplicação Java?"
+avalia = "Prática de containers."
+resposta = "Multi-stage: um estágio com JDK e Maven compila; a imagem final tem só o JRE (ou é nativa, com GraalVM e Quarkus) e o artefato. Ordem das camadas: copiar o pom.xml e baixar dependências antes de copiar o código, para o cache não ser invalidado a cada mudança. Usuário não root e imagem base enxuta, com versão fixa. Memória: -XX:MaxRAMPercentage para a JVM respeitar o limite do container. Sem segredos na imagem: configuração por variáveis de ambiente. Varredura de vulnerabilidades (Trivy) na esteira."
+
+[[pergunta]]
+titulo = "O contêiner para com código 137. O que isso indica e o que você faz?"
+avalia = "Sinais e memória."
+resposta = "137 é 128 + 9: o processo recebeu SIGKILL. Em geral foi o limite de memória, e docker inspect mostra OOMKilled. Também acontece quando o processo ignora o SIGTERM e o prazo do docker stop acaba, comum quando o shell é o PID 1 e não repassa o sinal. Use a forma exec no ENTRYPOINT, trate o encerramento e ajuste o heap ao limite do contêiner."
+
+[[pergunta]]
+titulo = "O que mudou num projeto seu depois de usar Docker?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema de ambiente, a imagem, tamanho ou tempo de build, segurança da imagem. Se o uso foi só em estudo ou projeto pessoal, diga isso."

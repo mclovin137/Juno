@@ -1,0 +1,16 @@
+item = "bancos-vetoriais"
+
+[[pergunta]]
+titulo = "Como funciona a busca por similaridade e o que é um índice HNSW?"
+avalia = "Busca aproximada e suas trocas."
+resposta = "O texto vira um vetor, e a busca procura os vetores mais próximos, em geral por cosseno. Comparar com todos é exato, mas lento. O HNSW monta um grafo em camadas e navega até os vizinhos prováveis: muito mais rápido, com uma pequena perda de recall. Parâmetros maiores (M, ef) melhoram o recall e gastam memória e tempo."
+
+[[pergunta]]
+titulo = "A busca com filtro por cliente devolve menos resultados do que deveria. Por quê?"
+avalia = "Filtro com busca aproximada."
+resposta = "No índice aproximado, o filtro pode ser aplicado depois: ele pega os k mais próximos de todos e descarta os de outros clientes. Aumente os candidatos, use a busca iterativa do pgvector, particione por cliente ou crie índice parcial. Com poucos vetores por cliente, a busca exata depois do filtro é simples e correta. E o filtro de acesso precisa estar na consulta, nunca só na tela."
+
+[[pergunta]]
+titulo = "Que banco vetorial você usou e por que não outro?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o volume, o que já existia na infraestrutura, recall medido, atualização dos vetores. Se o uso foi só em estudo ou projeto pessoal, diga isso."

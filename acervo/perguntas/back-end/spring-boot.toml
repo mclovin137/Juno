@@ -1,0 +1,16 @@
+item = "spring-boot"
+
+[[pergunta]]
+titulo = "Como funciona a injeção de dependências no Spring?"
+avalia = "IoC por baixo."
+resposta = "A classe declara dependências no construtor e o container monta o grafo: varre classes, cria BeanDefinitions, resolve por tipo (desempate por @Qualifier, @Primary ou nome), instancia em ordem e aplica BeanPostProcessors, que criam os proxies de @Transactional. Construtor em vez de campo: dependência explícita, imutável e testável sem Spring."
+
+[[pergunta]]
+titulo = "Um método com @Transactional não abre transação quando é chamado por outro método da mesma classe. Por quê?"
+avalia = "Como funcionam os proxies do Spring."
+resposta = "O Spring coloca um proxy em volta do bean, e é o proxy que abre a transação. A chamada interna usa this e não passa por ele. Mova o método para outro bean ou use TransactionTemplate. Outros casos: método privado, e exceção verificada, que por padrão não causa rollback sem rollbackFor."
+
+[[pergunta]]
+titulo = "Descreva um serviço Spring Boot que você construiu ou manteve, do pedido até o banco."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: responsabilidade do serviço, camadas, configuração por ambiente, testes, um problema em produção. Se o uso foi só em estudo ou projeto pessoal, diga isso."

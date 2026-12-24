@@ -1,0 +1,16 @@
+item = "ddd"
+
+[[pergunta]]
+titulo = "O que é um agregado e como você define o tamanho dele?"
+avalia = "DDD tático além do vocabulário."
+resposta = "Agregado é um grupo de objetos alterado como uma unidade, com uma raiz que protege as regras. O limite vem da regra que precisa valer na mesma transação, não das relações entre tabelas. Prefira agregados pequenos, com referência a outros por id e uma transação por agregado. O que pode ficar consistente depois segue por evento."
+
+[[pergunta]]
+titulo = "Pedido significa coisas diferentes para vendas, estoque e cobrança. Como você modela?"
+avalia = "Contexto delimitado."
+resposta = "São contextos delimitados: cada um tem o seu modelo de pedido, com os campos e regras de que precisa, ligados pelo mesmo identificador. Uma classe única para todos vira um acoplamento em que toda mudança afeta os três. Nas fronteiras, traduza por eventos ou por uma camada anticorrupção, sobretudo com sistema legado."
+
+[[pergunta]]
+titulo = "Conte uma regra de negócio que ficou mais clara depois de mudar o modelo."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a linguagem do negócio, o antes e o depois, quem participou, o erro que deixou de acontecer. Se o uso foi só em estudo ou projeto pessoal, diga isso."
