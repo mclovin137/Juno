@@ -1,0 +1,22 @@
+titulo = "Menor caminho na grade"
+padrao = "Busca em grafo"
+dificuldade = "médio"
+posicao = 20
+link = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+abordagem = "Busca em largura: a primeira visita a cada célula já é pelo menor caminho."
+complexidade = "O(linhas × colunas) de tempo e de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int menorCaminho(int[][] grade) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def menor_caminho(grade: list[list[int]]) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

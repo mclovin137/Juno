@@ -1,0 +1,22 @@
+titulo = "Ritmo mínimo"
+padrao = "Busca binária"
+dificuldade = "médio"
+posicao = 18
+link = "https://leetcode.com/problems/koko-eating-bananas/"
+abordagem = "Faça busca binária na resposta: se um ritmo dá conta, todos os maiores também dão."
+complexidade = "O(n log m) de tempo, com m igual à maior pilha, e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int ritmoMinimo(int[] pilhas, int h) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def ritmo_minimo(pilhas: list[int], h: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

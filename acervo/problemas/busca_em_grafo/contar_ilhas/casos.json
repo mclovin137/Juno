@@ -1,0 +1,8 @@
+{"funcao": "contar_ilhas",
+  "casos": [
+    {"entrada": [[[1, 1, 0], [1, 0, 0], [0, 0, 1]]], "saida": 2},
+    {"entrada": [[[0, 0], [0, 0]]], "saida": 0},
+    {"entrada": [[[1, 0, 1], [0, 1, 0], [1, 0, 1]]], "saida": 5},
+    {"entrada": [[[1, 1], [1, 1]]], "saida": 1}
+  ]
+}

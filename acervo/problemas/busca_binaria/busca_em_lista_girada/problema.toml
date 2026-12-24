@@ -1,0 +1,22 @@
+titulo = "Busca em lista girada"
+padrao = "Busca binária"
+dificuldade = "médio"
+posicao = 17
+link = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+abordagem = "Uma das metades está sempre em ordem: veja se o alvo cabe nela e descarte a outra."
+complexidade = "O(log n) de tempo e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int buscaEmListaGirada(int[] numeros, int alvo) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def busca_em_lista_girada(numeros: list[int], alvo: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

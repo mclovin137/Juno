@@ -1,0 +1,22 @@
+titulo = "Posição em lista ordenada"
+padrao = "Busca binária"
+dificuldade = "fácil"
+posicao = 5
+link = "https://leetcode.com/problems/binary-search/"
+abordagem = "Compare com o meio e descarte a metade que não pode conter o alvo."
+complexidade = "O(log n) de tempo e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int buscaBinaria(int[] numeros, int alvo) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def busca_binaria(numeros: list[int], alvo: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''
