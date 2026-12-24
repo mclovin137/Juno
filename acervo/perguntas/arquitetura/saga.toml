@@ -14,3 +14,23 @@ resposta = "Entre serviços não existe transação ACID global, e 2PC trava rec
 titulo = "Descreva uma transação distribuída em que você trabalhou e o que acontecia quando um passo falhava."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: os passos, a compensação, o que não dava para desfazer, como o time enxergava o andamento. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Desenhe o fechamento de compra de uma loja: estoque, pagamento e entrega."
+forma = "desenho"
+minutos = 20
+meta = 20
+enunciado = '''
+Requisitos: não vender o que não tem, não cobrar duas vezes e avisar o cliente do andamento. O pagamento usa um serviço externo, que às vezes demora ou não responde.
+Volume: 50 pedidos por segundo no pico. Estoque, pagamento e entrega são de times diferentes.
+'''
+avalia = "Consistência entre serviços e o caso em que não se sabe se cobrou."
+resposta = "O pedido nasce PENDENTE, e um orquestrador conduz: reservar estoque com prazo, cobrar, confirmar a reserva, pedir a entrega. Cada passo tem compensação: liberar a reserva, estornar. O estado da saga fica salvo, e cada serviço grava e publica com outbox; os consumidores são idempotentes. Estoque: UPDATE condicional (disponivel >= quantidade), para não vender demais. Pagamento: uma chave de idempotência por tentativa, repetida só nos reenvios; uma nova tentativa, depois de recusa, usa outra. Se não há resposta, o estado é DESCONHECIDO: consulte o provedor pela chave; não cobre de novo nem cancele às cegas. Se a reserva vencer nesse meio-tempo, renove-a até saber; se cobrou e o estoque acabou, estorne. Uma conciliação diária acha o que escapou. A tela acompanha os estados. Cobrar depois de reservar evita estorno por falta de estoque."
+pontos = [
+  "Listei os estados do pedido",
+  "Dei a compensação de cada passo",
+  "Tratei o pagamento sem resposta",
+  "Evitei a venda sem estoque com uma operação atômica",
+  "Incluí a conciliação",
+]
+insistem = ["E se a compensação falhar?", "Por que não uma transação distribuída?", "O que muda se houver um serviço só?"]

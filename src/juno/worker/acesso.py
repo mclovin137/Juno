@@ -49,6 +49,14 @@ def mesma_origem(request: Request) -> bool:
     return origem.partition("://")[2] == request.headers.get("host")
 
 
+def identificado(request: Request) -> bool:
+    """Token ou sessão válidos. Não confere a origem: isso é de exigir_login."""
+    esquema, _, token = request.headers.get("authorization", "").partition(" ")
+    if esquema.lower() == "bearer" and confere(token, request.state.hash):
+        return True
+    return sessao_valida(request.cookies.get(nome_do_cookie(request.state.hash), ""), request.state.hash)
+
+
 def exigir_login(request: Request) -> None:
     hash_guardado = request.state.hash
     esquema, _, token = request.headers.get("authorization", "").partition(" ")

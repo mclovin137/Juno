@@ -14,3 +14,34 @@ resposta = "Exceção de sistema (RuntimeException) causa rollback automático. 
 titulo = "Como você mudou um sistema Java EE antigo sem quebrar o que funcionava?"
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o risco, os testes de caracterização, o tamanho de cada entrega, o que ficou para trás. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Uma conta falha no meio, o erro vai para o log, e os dados pela metade dela são gravados. Ache o defeito."
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@Stateless
+public class Fechamento {
+    public void fecharMes(List<Long> contas) {
+        for (Long id : contas) {
+            try {
+                fecharConta(id);
+            } catch (RuntimeException e) {
+                log.error("Falha na conta " + id, e);
+            }
+        }
+    }
+
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
+    public void fecharConta(Long id) {
+        lancamentos.gravar(id);
+        if (saldos.diferente(id)) {
+            throw new IllegalStateException("Saldo não fecha");
+        }
+        saldos.gravar(id);
+    }
+}
+'''
+avalia = "Interceptação do contêiner e fronteira da transação."
+resposta = "A chamada fecharConta(id) é um this comum: não passa pelo contêiner, e o REQUIRES_NEW é ignorado. Tudo roda na transação de fecharMes. Como a exceção é capturada ali dentro, o contêiner não a vê, não marca rollback e confirma o que a conta já tinha gravado. Se o erro viesse do JPA ou de outro EJB na mesma transação, ela já estaria marcada para rollback, e o mês inteiro seria desfeito, mesmo com o catch. Mova fecharConta para outro EJB injetado, ou chame por SessionContext.getBusinessObject. Assim cada conta tem a sua transação, e a que falha é desfeita sozinha."

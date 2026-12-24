@@ -21,12 +21,17 @@ PROVA = {
     "estudo": "Só estudo. Não prometa experiência.",
     "a_confirmar": "Nível de uso a confirmar em acervo/perfil.toml.",
 }
+FORMA = {"codigo": "Ler e achar o defeito", "desenho": "Desenhar"}
 ATIVIDADE = {"pergunta": "Responder", "relembrar": "Relembrar", "resolver": "Resolver"}
 ROTULO_DO_TIPO = {"problema": "código", "pergunta": "técnica", "comportamental": "conversa"}
 FORMATOS = {
     "codigo": "Código e perguntas",
     "tecnica": "Conversa técnica",
     "rh": "Conversa com o RH",
+}
+PEDIDO = {
+    "codigo": "Diga em voz alta o defeito, o efeito dele e a correção.",
+    "desenho": "Desenhe no papel, falando em voz alta: 5 minutos para requisitos e contas, 10 para o desenho, 5 para falhas.",
 }
 LIMITE_DO_TEXTO = 4000
 LINGUAGEM = {"java": "Java", "python": "Python", "sql": "SQL", "typescript": "TypeScript"}
@@ -85,14 +90,21 @@ def erro(mensagem: str) -> str:
     )
 
 
-def hoje(atividades: list[dict], minutos: int, em_foco: list[str]) -> str:
+def hoje(atividades: list[dict], minutos: int, em_foco: list[str], esperando: int = 0) -> str:
     total = sum(a["minutos"] for a in atividades)
     lista = [
         h(
             "li",
             h(
                 "a",
-                h("span", ATIVIDADE[a["atividade"]], " · ", a["minutos"], " min", class_="rotulo"),
+                h(
+                    "span",
+                    FORMA.get(a["forma"]) or ATIVIDADE[a["atividade"]],
+                    " · ",
+                    a["minutos"],
+                    " min",
+                    class_="rotulo",
+                ),
                 h("strong", a["titulo"]),
                 h(
                     "span",
@@ -116,6 +128,13 @@ def hoje(atividades: list[dict], minutos: int, em_foco: list[str]) -> str:
         h("p", f"Foco da vaga: {', '.join(em_foco)}.") if em_foco else None,
         h("p", f"{len(lista)} atividades, cerca de {total} minutos.") if lista else None,
         h("ol", lista, class_="cartoes") if lista else h("p", "Nada mais cabe no tempo de hoje."),
+        h(
+            "p",
+            f"Desenhos vencidos: {esperando}. Cada um leva 20 minutos. ",
+            h("a", "Ver com 30 min", href="/?minutos=30"),
+        )
+        if esperando
+        else None,
         atual="/",
     )
 
@@ -142,6 +161,14 @@ def _conversa(dados: dict) -> list:
         h("fieldset", h("legend", "Marque o que você disse"), marcas, class_="pontos") if marcas else None,
         h("p", id="sugestao", class_="nota", aria_live="polite") if marcas else None,
         [h("h2", "Se insistirem"), h("ul", [h("li", p) for p in dados["insistem"]])] if dados.get("insistem") else None,
+    ]
+
+
+def _material(dados: dict) -> list:
+    """O que se lê antes de responder: requisitos do desenho ou trecho com defeito."""
+    return [
+        h("p", dados["enunciado"], class_="texto") if "enunciado" in dados else None,
+        h("pre", h("code", dados["trecho"]), class_="trecho", tabindex="0") if "trecho" in dados else None,
     ]
 
 
@@ -172,11 +199,11 @@ def cartao(c: dict, atividade: str, minutos: int) -> str:
         ]
         enunciado = h("p", dados["enunciado"], class_="texto")
     else:
-        pedido = "Responda em voz alta antes de abrir."
+        pedido = PEDIDO.get(dados.get("forma"), "Responda em voz alta antes de abrir.")
         blocos = [("Resposta-modelo", dados["resposta"]), ("O que se avalia", dados["avalia"])]
         if "minha" in dados:
             blocos.insert(0, ("Sua resposta", dados["minha"]))
-        enunciado = None
+        enunciado = _material(dados)
     prova = h("p", PROVA[c["nivel_prova"]], class_="nota") if c["nivel_prova"] else None
     resposta = h(
         "details",
@@ -229,7 +256,17 @@ def tabela(titulos: Sequence[str], linhas: list[Sequence[object]]) -> Marcacao:
     return h("div", h("table", cabeca, h("tbody", corpo)), class_="rolagem")
 
 
-def estudar(lista: list[dict], assuntos: list[str], atual: str, busca: str) -> str:
+def estudar(
+    lista: list[dict], assuntos: list[str], atual: str, busca: str, total: int, paginacao: tuple[int, int]
+) -> str:
+    pagina_atual, paginas = paginacao
+    filtro = {"busca": busca} if busca else {"assunto": atual}
+    vizinhas = [
+        h("a", texto, href=f"/estudar?{urlencode({**filtro, 'pagina': n})}")
+        for texto, n in (("Anteriores", pagina_atual - 1), ("Próximas", pagina_atual + 1))
+        if 1 <= n <= paginas
+    ]
+    contagem = f"{total} pergunta" + ("" if total == 1 else "s") + (f" com “{busca}”" if busca else "")
     links = [
         h(
             "a",
@@ -243,6 +280,7 @@ def estudar(lista: list[dict], assuntos: list[str], atual: str, busca: str) -> s
         h(
             "details",
             h("summary", h("span", c["item"], class_="rotulo"), h("strong", dados["titulo"])),
+            _material(dados),
             [h("h2", "Sua resposta"), h("p", dados["minha"], class_="texto")] if "minha" in dados else None,
             h("h2", "Resposta-modelo"),
             h("p", dados["resposta"], class_="texto"),
@@ -264,8 +302,9 @@ def estudar(lista: list[dict], assuntos: list[str], atual: str, busca: str) -> s
             action="/estudar",
         ),
         h("div", links, class_="assuntos", role="group", aria_label="Assunto"),
-        h("p", f"{len(lista)} perguntas" + (f" com “{busca}”." if busca else "."), class_="nota"),
+        h("p", contagem + (f", página {pagina_atual} de {paginas}." if paginas > 1 else "."), class_="nota"),
         perguntas,
+        h("nav", vizinhas, class_="assuntos", aria_label="Páginas") if vizinhas else None,
         atual="/estudar",
     )
 
@@ -419,6 +458,9 @@ def simulados(lista: list[dict], vagas: list[dict]) -> str:
             h("li", h("b", "Conversa técnica"), ": 11 perguntas, uma por vez, da trajetória às suas perguntas."),
             h("li", h("b", "Conversa com o RH"), ": motivação, saída, pontos a desenvolver e pretensão."),
         ),
+        h("p", "Há um simulado em aberto. Começar outro encerra o anterior.", class_="nota")
+        if any(not s["fim"] for s in lista)
+        else None,
         formulario(
             "/simulado",
             escolha("Formato", "formato", list(FORMATOS.items())),
@@ -430,7 +472,7 @@ def simulados(lista: list[dict], vagas: list[dict]) -> str:
     )
 
 
-def simulado(s: dict, restam: int) -> str:
+def simulado(s: dict, restam: int, vencido: bool) -> str:
     resumo = s["resumo"]
     atividade = {"problema": "resolver", "pergunta": "pergunta", "comportamental": "comportamental"}
     itens = [
@@ -452,6 +494,9 @@ def simulado(s: dict, restam: int) -> str:
         progresso = "Você respondeu a todas." if proxima is None else f"Pergunta {proxima + 1} de {len(s['itens'])}."
     else:
         progresso = ""
+    if vencido and not s["fim"]:
+        # Depois do prazo a resposta não conta mais para o simulado: não oferecer a pergunta.
+        itens, progresso = [], ""
     titulos = {c["id"]: c["titulo"] for c in s["itens"]}
     situacao = (
         f"Média {resumo['media']} de 5, com {resumo['respondidos']} de {resumo['total']} respondidos em {resumo['minutos']} minutos."

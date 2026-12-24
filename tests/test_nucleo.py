@@ -8,7 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from juno.nucleo.agenda import Agenda, Tentativa, limitar_nota, refazer, revisar
-from juno.nucleo.dia import Atividade, Cartao, montar
+from juno.nucleo.dia import Atividade, Cartao, dia_de_desenho, montar
 from juno.nucleo.entrevista import avaliar_star, resumir, sortear
 
 DIA = date(2026, 12, 28)  # segunda-feira, dia de código
@@ -113,9 +113,31 @@ def test_vencidos_antes_dos_novos_e_problema_vira_relembrar():
 
 
 def test_o_que_ja_foi_feito_desconta_tempo_e_novas():
-    feitas = [Atividade("a", "resolver", True)] + [Atividade(str(i), "pergunta", True) for i in range(2)]
+    feitas = [Atividade("a", "resolver", True, 35)] + [Atividade(str(i), "pergunta", True, 3) for i in range(2)]
     dia = montar(perguntas(9) + problemas(3), DIA, 45, feitas)
     assert [a.tipo for a in dia] == ["pergunta"]
+
+
+def test_desenho_so_entra_em_dia_sem_codigo_e_um_por_dia():
+    desenhos = [Cartao(f"d{i}", "pergunta", 1, 0, minutos=20) for i in range(3)]
+    codigo = montar(desenhos + perguntas(9) + problemas(2), DIA, 60)
+    assert [a.minutos for a in codigo if a.minutos >= 20] == [35]
+    assert sum(a.minutos for a in montar(desenhos + perguntas(9), TERCA, 45)) == 20 + 4 * 3
+    assert montar(desenhos, TERCA, 60, [Atividade("d9", "pergunta", True, 20)]) == []
+
+
+def test_uma_sexta_a_cada_quatro_e_do_desenho():
+    cartoes = [Cartao("d0", "pergunta", 4, 9, minutos=20)] + perguntas(9) + problemas(2)
+    sextas = [DIA + timedelta(days=4 + 7 * n) for n in range(8)]
+    assert sum(map(dia_de_desenho, sextas)) == 2
+    for sexta in sextas:
+        longas = [a.cartao for a in montar(cartoes, sexta, 45) if a.minutos >= 20]
+        assert longas == (["d0"] if dia_de_desenho(sexta) else ["x000"])
+
+
+def test_desenho_que_nao_cabe_da_lugar_a_outra_nova():
+    cartoes = [Cartao("d0", "pergunta", 1, 0, minutos=20)] + perguntas(9)
+    assert [a.minutos for a in montar(cartoes, TERCA, 15)] == [3] * 5
 
 
 @given(st.integers(0, 120), st.integers(0, 60), st.integers(0, 6), st.integers(0, 60))

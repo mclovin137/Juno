@@ -1,0 +1,6 @@
+item = "jsf"
+
+[[pergunta]]
+titulo = "Quais são as fases do ciclo de vida do JSF, e por que o método do botão às vezes nem é chamado?"
+avalia = "Experiência real com telas JSF."
+resposta = "Restaurar a visão, aplicar os valores da requisição, validar, atualizar o modelo, invocar a aplicação e renderizar a resposta. Se a conversão ou a validação falha, o JSF pula direto para a renderização: o modelo não é atualizado e a ação do botão não roda. Por isso, clique que “não faz nada” costuma ser mensagem de validação que não está na tela; ponha um h:messages para ver. Outras causas: o botão está fora do h:form, ou o execute do f:ajax (process, no PrimeFaces) não inclui o componente."

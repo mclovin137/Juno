@@ -211,3 +211,8 @@ def test_dois_envios_simultaneos_do_mesmo_id(banco, monkeypatch):
 
 def test_corpo_grande_e_recusado(api):
     assert api.post("/api/tentativas", content=b"x" * 1_000_001).status_code == 413
+
+
+def test_sem_login_so_se_le_um_corpo_pequeno(anonimo):
+    assert anonimo.post("/entrar", content=b"a=b&" * 1100).status_code == 413
+    assert anonimo.post("/api/acervo", content=b"x" * 5000).status_code == 413

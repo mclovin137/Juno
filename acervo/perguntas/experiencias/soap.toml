@@ -1,0 +1,6 @@
+item = "soap"
+
+[[pergunta]]
+titulo = "O que muda ao integrar por SOAP em vez de REST, e que cuidados você toma?"
+avalia = "Integração com sistemas legados e corporativos."
+resposta = "SOAP é um protocolo com envelope XML e contrato formal (WSDL e XSD), do qual se gera o cliente; erros vêm como SOAP Fault, e segurança e assinatura seguem o WS-Security. REST usa a semântica do HTTP, em geral com JSON e contrato OpenAPI. Cuidados: versionar o WSDL no projeto em vez de baixá-lo no build, isolar as classes geradas atrás de uma interface sua, definir tempo limite de conexão e leitura, registrar o XML sem dados sensíveis e desligar entidades externas no parser (XXE)."

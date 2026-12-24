@@ -37,9 +37,12 @@ def test_algoritmos_existem_nas_duas_linguagens():
 
 def test_perfil_tem_42_itens_com_ao_menos_3_perguntas():
     itens, cartoes = acervo.itens(), acervo.cartoes()
-    assert len(itens) == len({i["id"] for i in itens}) == 42
+    assert len({i["id"] for i in itens}) == len(itens)
+    do_perfil = [i for i in itens if i["ordem"] < 5]
+    assert len(do_perfil) == 42 and [i["id"] for i in itens if i["ordem"] == 5] == ["jsf", "soap", "webhooks", "php"]
     for item in itens:
-        assert sum(c["tipo"] == "pergunta" and c["item_id"] == item["id"] for c in cartoes) >= 3, item["id"]
+        minimo = 3 if item in do_perfil else 1
+        assert sum(c["tipo"] == "pergunta" and c["item_id"] == item["id"] for c in cartoes) >= minimo, item["id"]
     conhecidos = {i["id"] for i in itens} | {None}
     assert {c["item_id"] for c in cartoes} <= conhecidos
 
@@ -71,3 +74,13 @@ def test_roteiros_tem_ordem_sem_repeticao():
         ordens = [c["roteiros"][roteiro] for c in cartoes if roteiro in c["roteiros"]]
         assert len(ordens) == len(set(ordens)) >= 8
     assert all(c["pontos"] and c["meta"] in (1, 2) for c in cartoes)
+
+
+def test_formatos_de_treino_que_a_especificacao_pede():
+    cartoes = [(c["item_id"], json.loads(c["conteudo"])) for c in acervo.cartoes()]
+    trilha = {i["id"]: i["trilha"] for i in acervo.itens()}
+    desenhos = [c for item, c in cartoes if c.get("forma") == "desenho"]
+    defeitos = {item for item, c in cartoes if c.get("forma") == "codigo"}
+    assert len(desenhos) >= 4 and all(c["minutos"] == 20 and c["enunciado"] and c["pontos"] for c in desenhos)
+    assert {i for i, t in trilha.items() if t == "Back-end"} <= defeitos
+    assert all(c["trecho"].strip() for _, c in cartoes if c.get("forma") == "codigo")

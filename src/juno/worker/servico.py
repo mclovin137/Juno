@@ -5,10 +5,12 @@ from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 
 from juno.nucleo.agenda import Tentativa, limitar_nota, refazer
-from juno.nucleo.dia import Atividade, Cartao, montar
+from juno.nucleo.dia import LONGA, MINUTOS, Atividade, Cartao, montar
 from juno.nucleo.entrevista import avaliar_star, resumir, roteirizar, sortear
+from juno.nucleo.texto import simplificar
 from juno.worker.banco import Banco, Comando, Conflito
 
+POR_PAGINA = 25
 PRAZO_DO_SIMULADO = timedelta(minutes=60)  # 45 de treino e uma folga
 
 # Ordem de importação: quem é referenciado vem antes.
@@ -144,15 +146,16 @@ async def hoje(banco: Banco, dia: date, minutos: int) -> list[dict]:
     linhas = await banco.ler(
         """SELECT c.id, c.tipo, c.item_id, c.posicao, c.conteudo ->> 'titulo' AS titulo,
              coalesce(i.nome, c.conteudo ->> 'padrao') AS assunto, coalesce(i.ordem, 1) AS ordem,
-             a.proxima, a.proxima_linguagem, c.conteudo ->> '$.linguagens[0]' AS primeira
+             a.proxima, a.proxima_linguagem, c.conteudo ->> '$.linguagens[0]' AS primeira,
+             c.conteudo ->> 'minutos' AS minutos, c.conteudo ->> 'forma' AS forma
            FROM cartao c LEFT JOIN item_perfil i ON i.id = c.item_id
            LEFT JOIN agenda a ON a.cartao_id = c.id
            WHERE c.ativo = 1 AND c.tipo != 'comportamental'"""
     )
     feitas = await banco.ler(
-        """SELECT cartao_id, tipo, NOT EXISTS (SELECT 1 FROM tentativa a
-             WHERE a.cartao_id = t.cartao_id AND a.dia < t.dia) AS nova
-           FROM tentativa t WHERE dia = ?1 ->> 'dia' AND moveu = 1 AND simulado_id IS NULL""",
+        """SELECT t.cartao_id, t.tipo, c.conteudo ->> 'minutos' AS minutos,
+             NOT EXISTS (SELECT 1 FROM tentativa a WHERE a.cartao_id = t.cartao_id AND a.dia < t.dia) AS nova
+           FROM tentativa t JOIN cartao c ON c.id = t.cartao_id WHERE t.dia = ?1 ->> 'dia' AND moveu = 1 AND simulado_id IS NULL""",
         {"dia": dia.isoformat()},
     )
     em_foco = await foco(banco, dia)
@@ -163,6 +166,7 @@ async def hoje(banco: Banco, dia: date, minutos: int) -> list[dict]:
             0 if c["item_id"] in em_foco else c["ordem"],
             c["posicao"],
             date.fromisoformat(c["proxima"]) if c["proxima"] else None,
+            c["minutos"] or MINUTOS["pergunta"],
         )
         for c in linhas
     ]
@@ -171,12 +175,13 @@ async def hoje(banco: Banco, dia: date, minutos: int) -> list[dict]:
         cartoes,
         dia,
         minutos,
-        [Atividade(f["cartao_id"], f["tipo"], bool(f["nova"])) for f in feitas],
+        [Atividade(f["cartao_id"], f["tipo"], bool(f["nova"]), f["minutos"] or MINUTOS[f["tipo"]]) for f in feitas],
     )
     return [
         {
             "id": a.cartao,
             "atividade": a.tipo,
+            "forma": por_id[a.cartao]["forma"],
             "minutos": a.minutos,
             "nova": a.nova,
             "titulo": por_id[a.cartao]["titulo"],
@@ -187,18 +192,34 @@ async def hoje(banco: Banco, dia: date, minutos: int) -> list[dict]:
     ]
 
 
-async def estudar(banco: Banco, assunto: str, busca: str) -> list[dict]:
-    """Perguntas e respostas para leitura. Não registra tentativa nem mexe na agenda."""
+async def desenhos_esperando(banco: Banco, dia: date) -> int:
     linhas = await banco.ler(
-        """SELECT c.id, c.conteudo, coalesce(i.nome, 'Conversa') AS item
+        """SELECT count(*) AS n FROM agenda a JOIN cartao c ON c.id = a.cartao_id
+           WHERE c.ativo = 1 AND a.proxima <= ?1 ->> 'dia' AND c.conteudo ->> 'minutos' >= ?1 ->> 'longa'""",
+        {"dia": dia.isoformat(), "longa": LONGA},
+    )
+    return linhas[0]["n"]
+
+
+async def estudar(banco: Banco, assunto: str, busca: str, pagina: int = 1) -> tuple[list[dict], int]:
+    """Uma página de perguntas com respostas, e o total. Não registra tentativa nem mexe na agenda."""
+    linhas = await banco.ler(
+        """SELECT c.id, json_remove(c.conteudo, '$.busca') AS conteudo, coalesce(i.nome, 'Conversa') AS item,
+             count(*) OVER () AS total
            FROM cartao c LEFT JOIN item_perfil i ON i.id = c.item_id
            WHERE c.ativo = 1 AND c.tipo != 'problema'
              AND (?1 ->> 'assunto' = '' OR coalesce(i.trilha, 'Conversa') = ?1 ->> 'assunto')
-             AND (?1 ->> 'busca' = '' OR instr(lower(c.conteudo), lower(?1 ->> 'busca')) > 0)
-           ORDER BY coalesce(i.ordem, 0), i.trilha, i.rowid, c.tipo DESC, c.posicao""",
-        {"assunto": assunto, "busca": busca},
+             AND (?1 ->> 'busca' = '' OR instr(c.conteudo ->> 'busca', ?1 ->> 'busca') > 0)
+           ORDER BY coalesce(i.ordem, 0), i.trilha, i.rowid, c.tipo DESC, c.posicao, c.id
+           LIMIT ?1 ->> 'limite' OFFSET ?1 ->> 'pular'""",
+        {
+            "assunto": assunto,
+            "busca": simplificar(busca),
+            "limite": POR_PAGINA,
+            "pular": POR_PAGINA * (pagina - 1),
+        },
     )
-    return [{**x, "conteudo": json.loads(x["conteudo"])} for x in linhas]
+    return [{**x, "conteudo": json.loads(x["conteudo"])} for x in linhas], linhas[0]["total"] if linhas else 0
 
 
 async def cobertura(banco: Banco) -> list[dict]:
@@ -262,8 +283,9 @@ async def salvar_historia(banco: Banco, campos: Mapping[str, str]) -> tuple[str,
 async def abrir_simulado(banco: Banco, id: str, agora: str, vaga_id: str | None, formato: str) -> None:
     cartoes = await banco.ler(
         """SELECT id, tipo, item_id, json_extract(conteudo, '$.roteiros.' || (?1 ->> 'formato')) AS ordem,
-             conteudo ->> 'roteiros' IS NOT NULL AS de_roteiro FROM cartao WHERE ativo = 1""",
-        {"formato": formato},
+             conteudo ->> 'roteiros' IS NOT NULL AS de_roteiro FROM cartao WHERE ativo = 1
+             AND coalesce(conteudo ->> 'minutos', 0) < ?1 ->> 'longa'""",
+        {"formato": formato, "longa": LONGA},
     )
     vagas = await banco.ler("SELECT itens FROM vaga WHERE id = ?1 ->> 'id'", {"id": vaga_id})
     itens = json.loads(vagas[0]["itens"]) if vagas else []

@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from pydantic import AwareDatetime, BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from juno.nucleo.dia import LONGA
 from juno.worker import acesso, paginas, servico
 from juno.worker.banco import Banco, Conflito
 
@@ -36,6 +37,7 @@ CSP_DO_EXECUTOR = (
 )
 Minutos = Annotated[int, Query(ge=5, le=240)]
 LIMITE_DO_CORPO = 1_000_000
+LIMITE_SEM_LOGIN = 4_096  # cabe o formulário de entrada; o resto não é lido antes do login
 
 
 @dataclass(frozen=True)
@@ -157,7 +159,8 @@ async def api_importar(request: Request, tabela: str, linhas: list[dict]) -> Non
 @rotas.get("/", response_class=HTMLResponse)
 async def hoje(request: Request, minutos: Minutos = 45) -> str:
     banco, dia = request.state.banco, agora(request).date()
-    return paginas.hoje(await servico.hoje(banco, dia, minutos), minutos, await servico.foco(banco, dia))
+    esperando = await servico.desenhos_esperando(banco, dia) if minutos < LONGA else 0
+    return paginas.hoje(await servico.hoje(banco, dia, minutos), minutos, await servico.foco(banco, dia), esperando)
 
 
 @rotas.get("/cartao/{id}", response_class=HTMLResponse)
@@ -207,12 +210,16 @@ async def estudar(
     request: Request,
     assunto: Annotated[str, Query(max_length=60)] = "Conversa",
     busca: Annotated[str, Query(max_length=80)] = "",
+    pagina: Annotated[int, Query(ge=1, le=100)] = 1,
 ) -> str:
     banco, busca = request.state.banco, busca.strip()
     trilhas = await banco.ler("SELECT trilha FROM item_perfil GROUP BY trilha ORDER BY min(ordem), min(rowid)")
+    assuntos = ["Conversa", *(t["trilha"] for t in trilhas)]
+    assunto = assunto if assunto in assuntos else "Conversa"
     # A busca olha todos os assuntos, para achar sem saber onde está.
-    achadas = await servico.estudar(banco, "" if busca else assunto, busca)
-    return paginas.estudar(achadas, ["Conversa", *(t["trilha"] for t in trilhas)], assunto, busca)
+    achadas, total = await servico.estudar(banco, "" if busca else assunto, busca, pagina)
+    paginacao = (pagina, -(-total // servico.POR_PAGINA))
+    return paginas.estudar(achadas, assuntos, assunto, busca, total, paginacao)
 
 
 @rotas.post("/vagas")
@@ -311,7 +318,7 @@ async def comecar_simulado(request: Request, campos: Campos) -> RedirectResponse
 async def simulado(request: Request, id: IdNoCaminho) -> str:
     s = await servico.simulado(request.state.banco, id)
     decorrido = agora(request) - datetime.fromisoformat(s["inicio"])
-    return paginas.simulado(s, 45 - int(decorrido.total_seconds() // 60))
+    return paginas.simulado(s, 45 - int(decorrido.total_seconds() // 60), decorrido > servico.PRAZO_DO_SIMULADO)
 
 
 @rotas.post("/simulado/{id}/encerrar")
@@ -333,9 +340,10 @@ def criar_app(ambiente: Callable[[Request], Ambiente]) -> FastAPI:
         tamanho = request.headers.get("content-length", "")
         if request.method != "GET" and (not tamanho.isdecimal() or "transfer-encoding" in request.headers):
             return JSONResponse({"detail": "informe Content-Length"}, 411)
-        if int(tamanho or 0) > LIMITE_DO_CORPO:
-            return JSONResponse({"detail": "corpo grande demais"}, 413)
         request.state.banco, request.state.hash, request.state.fuso = a.banco, a.hash_do_token, a.fuso
+        tamanho = int(tamanho or 0)
+        if tamanho > LIMITE_DO_CORPO or (tamanho > LIMITE_SEM_LOGIN and not acesso.identificado(request)):
+            return JSONResponse({"detail": "corpo grande demais"}, 413)
         resposta = await seguir(request)
         resposta.headers.update(CABECALHOS)
         if request.url.path == "/static/executor.js":
