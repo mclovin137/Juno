@@ -1,0 +1,7 @@
+{"funcao": "agrupar_anagramas", "comparacao": "sem_ordem",
+  "casos": [
+    {"entrada": [["amor", "roma", "casa", "saca", "mora"]], "saida": [["amor", "roma", "mora"], ["casa", "saca"]]},
+    {"entrada": [[""]], "saida": [[""]]},
+    {"entrada": [["a", "b"]], "saida": [["a"], ["b"]]}
+  ]
+}

@@ -1,0 +1,22 @@
+titulo = "Trechos com soma k"
+padrao = "Soma de prefixos"
+dificuldade = "médio"
+posicao = 11
+link = "https://leetcode.com/problems/subarray-sum-equals-k/"
+abordagem = "Guarde quantas vezes cada soma acumulada apareceu e procure a soma atual menos k."
+complexidade = "O(n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int somaDoTrecho(int[] numeros, int k) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def soma_do_trecho(numeros: list[int], k: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

@@ -1,0 +1,8 @@
+{"funcao": "soma_do_trecho",
+  "casos": [
+    {"entrada": [[1, 1, 1], 2], "saida": 2},
+    {"entrada": [[1, 2, 3], 3], "saida": 2},
+    {"entrada": [[1, -1, 0], 0], "saida": 3},
+    {"entrada": [[5], 1], "saida": 0}
+  ]
+}

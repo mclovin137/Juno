@@ -1,0 +1,22 @@
+titulo = "Troco com menos moedas"
+padrao = "Programação dinâmica"
+dificuldade = "médio"
+posicao = 22
+link = "https://leetcode.com/problems/coin-change/"
+abordagem = "O menor troco de v é 1 mais o menor troco de v menos cada moeda."
+complexidade = "O(total × moedas) de tempo e O(total) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int trocoMinimo(int[] moedas, int total) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def troco_minimo(moedas: list[int], total: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

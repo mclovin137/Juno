@@ -1,0 +1,22 @@
+titulo = "Soma de dois"
+padrao = "Tabela de dispersão"
+dificuldade = "fácil"
+posicao = 1
+link = "https://leetcode.com/problems/two-sum/"
+abordagem = "Guarde num mapa o índice de cada valor já visto e procure o complemento."
+complexidade = "O(n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int[] somaDeDois(int[] numeros, int alvo) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def soma_de_dois(numeros: list[int], alvo: int) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''

@@ -1,0 +1,22 @@
+titulo = "Agrupar anagramas"
+padrao = "Tabela de dispersão"
+dificuldade = "médio"
+posicao = 13
+link = "https://leetcode.com/problems/group-anagrams/"
+abordagem = "Use as letras ordenadas como chave de um mapa de listas."
+complexidade = "O(n · t log t) de tempo, com palavras de tamanho t, e O(n · t) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    List<List<String>> agruparAnagramas(String[] palavras) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def agrupar_anagramas(palavras: list[str]) -> list[list[str]]:
+    raise NotImplementedError("escreva aqui")
+'''

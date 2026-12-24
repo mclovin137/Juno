@@ -1,0 +1,9 @@
+{"funcao": "troco_minimo",
+  "casos": [
+    {"entrada": [[1, 2, 5], 11], "saida": 3},
+    {"entrada": [[2], 3], "saida": -1},
+    {"entrada": [[1], 0], "saida": 0},
+    {"entrada": [[1, 3, 4], 6], "saida": 2},
+    {"entrada": [[186, 419, 83, 408], 6249], "saida": 20}
+  ]
+}
