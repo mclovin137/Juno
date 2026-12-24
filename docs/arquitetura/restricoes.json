@@ -1,0 +1,8 @@
+{
+  "versao": 1,
+  "raizes": {"python": ["src"], "java": ["src"]},
+  "regras": [
+    {"id": "RA-001", "fonte": "docs/arquitetura/README.md", "de": ["src/juno/nucleo/**"], "nao_importa": ["src/juno/worker/**", "src/juno/cli/**"]},
+    {"id": "RA-002", "fonte": "docs/arquitetura/README.md", "de": ["src/juno/worker/**"], "nao_importa": ["src/juno/cli/**"]}
+  ]
+}
