@@ -1,0 +1,16 @@
+item = "microsservicos"
+
+[[pergunta]]
+titulo = "Como um serviço obtém dados que pertencem a outro?"
+avalia = "Propriedade de dados em microsserviços."
+resposta = "Cada serviço é o dono dos seus dados, e ninguém mais lê o banco dele. Há três formas de outro serviço obter esses dados: Consulta síncrona pela API do dono: dado sempre atualizado, mas cria dependência em tempo de execução. Réplica local alimentada por eventos: o dono publica ClienteAtualizado e o interessado guarda só os campos de que precisa. Fica disponível mesmo com o dono fora do ar, ao custo da consistência eventual. Composição na borda: um BFF ou gateway consulta vários serviços e junta para a tela. A escolha depende de quão atual o dado precisa ser e de quanto acoplamento se aceita."
+
+[[pergunta]]
+titulo = "Quais padrões de resiliência você usa entre serviços?"
+avalia = "Projetar para falhas, não só para o caminho feliz."
+resposta = "Timeout em toda chamada remota, menor que o timeout de quem chamou você. Retry só para falhas transitórias e operações idempotentes, com backoff exponencial e jitter, e um limite. Circuit breaker: depois de muitas falhas, para de chamar por um tempo e falha rápido, testando de vez em quando se a dependência voltou. Bulkhead: pools separados por dependência, para uma lenta não consumir todas as threads. Fallback e degradação graciosa: valor em cache, resposta parcial ou funcionalidade desligada. Rate limit e back pressure para proteger quem recebe. No Spring, o Resilience4j implementa todos; no Quarkus, o SmallRye Fault Tolerance (@Timeout, @Retry, @CircuitBreaker, @Bulkhead, @Fallback)."
+
+[[pergunta]]
+titulo = "Conte uma separação em serviços que valeu a pena, ou uma que não valeu."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a fronteira, quem era dono dos dados, o custo de operação, como você avaliou. Se o uso foi só em estudo ou projeto pessoal, diga isso."

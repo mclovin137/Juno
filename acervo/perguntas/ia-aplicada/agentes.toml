@@ -1,0 +1,16 @@
+item = "agentes"
+
+[[pergunta]]
+titulo = "O que diferencia um agente de um fluxo fixo com LLM?"
+avalia = "Definição prática e critério de uso."
+resposta = "No fluxo fixo, o código decide os passos. No agente, o modelo escolhe a próxima ação, usa ferramentas e observa o resultado até concluir. O agente serve quando os passos não dão para prever; custa mais, demora mais e é mais difícil de testar. Se o caminho é conhecido, prefira o fluxo fixo, com o modelo só onde há ambiguidade."
+
+[[pergunta]]
+titulo = "Um agente entra em laço e gasta muito. Que limites você põe?"
+avalia = "Controle de execução."
+resposta = "Teto de passos, de tokens, de custo e de tempo, verificados no código. Detecte a mesma chamada repetida com os mesmos argumentos. Dê às ferramentas erros claros, para o modelo mudar de caminho. Exija confirmação para ação irreversível, registre cada passo e defina uma saída honesta: parar e entregar o que falta para uma pessoa."
+
+[[pergunta]]
+titulo = "Descreva um agente que você construiu e como mediu se ele ajudava."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a tarefa, as ferramentas, os limites, a métrica antes e depois, o erro mais comum. Se o uso foi só em estudo ou projeto pessoal, diga isso."

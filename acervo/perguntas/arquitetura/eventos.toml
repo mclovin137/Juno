@@ -1,0 +1,16 @@
+item = "eventos"
+
+[[pergunta]]
+titulo = "O que é o padrão outbox e que problema ele resolve?"
+avalia = "Consistência entre banco e mensageria."
+resposta = "O problema é a escrita dupla: gravar no banco e publicar na fila na mesma operação. Se o banco grava e a publicação falha, o evento se perde; se publica e o banco faz rollback, o evento anuncia algo que não aconteceu. Não existe transação comum entre PostgreSQL e Kafka ou RabbitMQ. O outbox grava o evento numa tabela do próprio banco, na mesma transação da mudança de negócio. Um processo separado lê a tabela e publica (por polling ou por CDC, como o Debezium, que lê o log de transações), marcando o que foi enviado. A entrega passa a ser “pelo menos uma vez”, então os consumidores precisam ser idempotentes."
+
+[[pergunta]]
+titulo = "Como você trata mensagens duplicadas?"
+avalia = "Entender que exatamente uma vez na entrega não existe; existe no efeito."
+resposta = "Assumo que duplicatas vão acontecer: retry do produtor, redelivery depois de um ack perdido, rebalanceamento no Kafka. A solução é tornar o efeito idempotente: Cada mensagem tem um ID único; o consumidor grava os IDs processados numa tabela (inbox) na mesma transação do efeito, com chave primária única. Ou a própria operação é idempotente por natureza: UPDATE status = 'ENTREGUE' WHERE id = ? pode rodar duas vezes. Em chamadas externas (gateway, ERP), envio o mesmo ID como chave de idempotência."
+
+[[pergunta]]
+titulo = "Conte um caso em que você trocou uma chamada síncrona por evento."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o acoplamento que existia, a consistência eventual, o que o usuário via no intervalo. Se o uso foi só em estudo ou projeto pessoal, diga isso."

@@ -1,0 +1,16 @@
+item = "postgresql"
+
+[[pergunta]]
+titulo = "O que é MVCC e por que o VACUUM existe?"
+avalia = "Funcionamento interno que explica problemas reais."
+resposta = "Cada UPDATE cria uma nova versão da linha, e cada transação enxerga as versões válidas para ela. Assim leitura não bloqueia escrita. As versões mortas ficam na tabela até o VACUUM liberar o espaço para reuso. Transação aberta por muito tempo impede a limpeza e faz a tabela inchar. O autovacuum também atualiza estatísticas e evita o esgotamento dos ids de transação."
+
+[[pergunta]]
+titulo = "Uma consulta ficou lenta em produção. Qual o seu passo a passo?"
+avalia = "Método de diagnóstico."
+resposta = "Confirmo e meço: qual endpoint, desde quando, p95/p99 (métricas e traces mostram se o tempo está mesmo no banco). Pego a query real (log, trace, pg_stat_statements) e rodo EXPLAIN (ANALYZE, BUFFERS). Procuro seq scan em tabela grande, estimativas de linhas muito erradas (estatísticas desatualizadas), sort ou hash em disco. No código, verifico N+1 do JPA e paginação com OFFSET. Corrijo com índice adequado (composto, na ordem do filtro), reescrita da query ou fetch join; valido de novo com EXPLAIN."
+
+[[pergunta]]
+titulo = "Conte uma decisão de índice, transação ou migração que você tomou no PostgreSQL."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, o plano antes e depois, o bloqueio causado pela mudança, como publicou sem parar. Se o uso foi só em estudo ou projeto pessoal, diga isso."

@@ -1,0 +1,16 @@
+item = "clean-architecture"
+
+[[pergunta]]
+titulo = "O que diz a regra da dependência?"
+avalia = "Direção das dependências, e não nome de pastas."
+resposta = "O código de dentro não conhece o de fora: regras de negócio não importam framework, banco ou web. Quando o caso de uso precisa do banco, ele define uma interface, e a camada externa a implementa. O ganho é testar a regra sem subir nada e trocar detalhes sem tocar nela. Em um CRUD simples, as camadas extras podem custar mais do que devolvem."
+
+[[pergunta]]
+titulo = "Uma regra de desconto está no controller e repetida num job. Como você reorganiza?"
+avalia = "Aplicação prática e em passos."
+resposta = "Cubra o comportamento atual com testes. Extraia a regra para uma função ou objeto de domínio sem dependência de framework. Crie um caso de uso que busca os dados por uma interface e aplica a regra. Controller e job passam a chamar esse caso de uso. Faça em passos pequenos, um chamador por vez, e apague a cópia no fim."
+
+[[pergunta]]
+titulo = "Mostre, num projeto seu, uma fronteira que ajudou e uma camada que sobrou."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a dependência invertida, o teste que ficou simples, o custo da camada desnecessária. Se o uso foi só em estudo ou projeto pessoal, diga isso."

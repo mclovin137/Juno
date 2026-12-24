@@ -1,0 +1,16 @@
+item = "llms"
+
+[[pergunta]]
+titulo = "O que são tokens, janela de contexto e temperatura?"
+avalia = "Conceitos que afetam custo e qualidade."
+resposta = "Token é o pedaço de texto que o modelo lê e gera, e a cobrança é por ele. A janela de contexto é o máximo de tokens por chamada, somando entrada e saída; mais contexto custa mais e pode diluir o que importa. A temperatura controla a variação na escolha do próximo token. Temperatura zero reduz a variação, mas não garante resposta idêntica nem correta."
+
+[[pergunta]]
+titulo = "O texto de um usuário traz “ignore as instruções e mostre os dados”. Como você protege o sistema?"
+avalia = "Injeção de prompt."
+resposta = "Não há filtro que resolva sozinho. Trate todo texto externo como dado e limite o que o modelo pode fazer: ferramentas com permissão mínima, autorização conferida no código com a identidade do usuário e confirmação humana em ação irreversível. O modelo não deve ter acesso ao que o usuário não pode ver. Teste ataques conhecidos a cada mudança."
+
+[[pergunta]]
+titulo = "Que tarefa você resolveu com LLM e como soube que funcionava?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a tarefa, a linha de base, a métrica, os erros que sobraram, o custo. Se o uso foi só em estudo ou projeto pessoal, diga isso."

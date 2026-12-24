@@ -1,0 +1,16 @@
+item = "tensorflow"
+
+[[pergunta]]
+titulo = "O que são tensores, camadas e a função de perda no treino de uma rede?"
+avalia = "Base de aprendizado profundo."
+resposta = "Tensor é um vetor de várias dimensões. As camadas aplicam operações com pesos ajustáveis. A função de perda mede a distância entre a previsão e o esperado. A cada lote, o TensorFlow calcula o gradiente da perda em relação aos pesos (GradientTape) e o otimizador os ajusta. O Keras reúne isso em compile e fit."
+
+[[pergunta]]
+titulo = "A perda de treino cai e a de validação sobe. O que está acontecendo e o que você tenta?"
+avalia = "Sobreajuste."
+resposta = "É sobreajuste: o modelo decora o treino. Tente mais dados ou aumento de dados, parada antecipada, dropout, regularização L2 ou um modelo menor. Antes, confira se treino e validação vêm da mesma distribuição e se não há vazamento. Guarde um conjunto de teste que não participa das escolhas."
+
+[[pergunta]]
+titulo = "O que você já treinou ou estudou com TensorFlow, e com qual objetivo?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, os dados, a métrica, o que faria com uma ferramenta mais simples. Se o uso foi só em estudo ou projeto pessoal, diga isso."

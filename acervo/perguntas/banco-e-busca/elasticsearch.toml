@@ -1,0 +1,16 @@
+item = "elasticsearch"
+
+[[pergunta]]
+titulo = "Qual a diferença entre os campos text e keyword?"
+avalia = "Mapeamento e análise."
+resposta = "text passa pelo analisador: é quebrado em termos, com minúsculas e, se configurado, radicais, e serve para busca com relevância. keyword guarda o valor inteiro e serve para filtro exato, ordenação e agregação. É comum mapear o campo dos dois jeitos. Um term sobre um campo text costuma falhar, porque o índice tem os termos analisados."
+
+[[pergunta]]
+titulo = "O usuário salva um registro e ele não aparece na busca. O que você verifica?"
+avalia = "Consistência entre banco e índice."
+resposta = "O Elasticsearch só mostra o documento depois do refresh, por padrão de 1 segundo; wait_for resolve casos pontuais. Se não aparece nunca, veja como o índice é alimentado: gravação dupla pode falhar em um dos lados, então prefira outbox ou CDC. Confira também erros de mapeamento no bulk, que recusa itens sem derrubar o lote. Uma reindexação periódica corrige diferenças."
+
+[[pergunta]]
+titulo = "Que busca você levou para o Elasticsearch, e o que continuou no banco?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a consulta que não atendia, a sincronização, o ganho relativo, o custo de operar. Se o uso foi só em estudo ou projeto pessoal, diga isso."

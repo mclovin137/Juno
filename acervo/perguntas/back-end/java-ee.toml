@@ -1,0 +1,16 @@
+item = "java-ee"
+
+[[pergunta]]
+titulo = "Qual o papel do servidor de aplicação e o que o EJB entrega?"
+avalia = "Base do Jakarta EE em sistemas legados."
+resposta = "O servidor (WildFly, por exemplo) oferece transações, pool de conexões, segurança, mensageria e ciclo de vida, e a aplicação só declara o que precisa. Um EJB @Stateless dá transação por método, pool de instâncias e acesso remoto opcional. @Singleton tem uma instância com controle de concorrência, e MDB consome filas JMS. Hoje o CDI com @Transactional cobre boa parte desses casos."
+
+[[pergunta]]
+titulo = "Um EJB lança uma exceção de negócio e os dados são gravados mesmo assim. Por quê?"
+avalia = "Regra de rollback do contêiner."
+resposta = "Exceção de sistema (RuntimeException) causa rollback automático. Exceção verificada é tratada como exceção de aplicação e, por padrão, não causa. Anote com @ApplicationException(rollback = true) ou chame setRollbackOnly. Confira também se a exceção não foi engolida antes de sair do bean, e se REQUIRES_NEW não confirmou uma parte separada."
+
+[[pergunta]]
+titulo = "Como você mudou um sistema Java EE antigo sem quebrar o que funcionava?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o risco, os testes de caracterização, o tamanho de cada entrega, o que ficou para trás. Se o uso foi só em estudo ou projeto pessoal, diga isso."
