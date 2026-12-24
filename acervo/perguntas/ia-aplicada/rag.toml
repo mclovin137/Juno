@@ -14,3 +14,8 @@ resposta = "Veja os trechos recuperados para a pergunta. Se o certo não veio, o
 titulo = "Descreva um RAG que você construiu e a mudança que mais melhorou o resultado."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: as fontes, a divisão, a métrica antes e depois, atualização dos documentos, acesso por usuário. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Como você divide os documentos (chunking) num RAG?"
+avalia = "Decisão medida, não receita."
+resposta = "Pela estrutura do documento: seção, título, tabela inteira, função. Uma pequena sobreposição evita cortar uma ideia no meio, e o título da seção vai junto como contexto. Trecho grande traz ruído; pequeno perde o sentido. Guarde metadados, como fonte, data e permissão, para filtrar. Decida medindo: perguntas reais e a taxa em que o trecho certo aparece entre os primeiros (recall@k)."

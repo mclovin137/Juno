@@ -14,3 +14,8 @@ resposta = "Timeout em toda chamada remota, menor que o timeout de quem chamou v
 titulo = "Conte uma separação em serviços que valeu a pena, ou uma que não valeu."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a fronteira, quem era dono dos dados, o custo de operação, como você avaliou. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Como você tira módulos de um monólito sem parar o sistema?"
+avalia = "Migração gradual, com nome e critério."
+resposta = "Com o padrão Strangler Fig: um gateway na frente envia cada rota para o legado ou para o serviço novo, e o legado encolhe aos poucos. Escolha primeiro um módulo com fronteira clara e valor, ou uma dependência comum, como a autenticação. Registre o comportamento atual com testes, extraia os dados junto (evento ou CDC na transição), vire o tráfego aos poucos e mantenha a volta. Antes disso, pergunte se um monólito modular resolveria."
