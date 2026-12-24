@@ -41,10 +41,10 @@ def problemas() -> dict[str, Problema]:
     return {p.name: Problema(p, _toml(p / "problema.toml")) for p in pastas}
 
 
-def itens() -> list[dict]:
+def itens(pessoal: bool = True) -> list[dict]:
     """O nível de uso é pessoal: perfil.local.toml fica fora do Git e completa o perfil."""
     local = ACERVO / "perfil.local.toml"
-    niveis = _toml(local) if local.exists() else {}
+    niveis = _toml(local) if pessoal and local.exists() else {}
     return [
         {
             **item,
@@ -64,14 +64,22 @@ def _cartao(id: str, tipo: str, item: str | None, posicao: int, conteudo: dict) 
     return {**base, "versao": versao, "conteudo": texto}
 
 
-def cartoes() -> list[dict]:
+def cartoes(pessoal: bool = True) -> list[dict]:
+    """As respostas pessoais ficam fora do Git e aparecem antes da resposta-modelo."""
+    local = ACERVO / "respostas.local.toml"
+    minhas = _toml(local) if pessoal and local.exists() else {}
+
+    def questao(id: str, tipo: str, item: str | None, n: int, p: dict) -> dict:
+        return _cartao(id, tipo, item, n, p | ({"minha": minhas[id]} if id in minhas else {}))
+
     lista = []
     for arquivo in sorted(ACERVO.glob("perguntas/*/*.toml")):
         dados = _toml(arquivo)
         for n, p in enumerate(dados["pergunta"], 1):
-            lista.append(_cartao(f"{dados['item']}-{n}", "pergunta", dados["item"], n, p))
-    for n, p in enumerate(_toml(ACERVO / "comportamentais.toml")["pergunta"], 1):
-        lista.append(_cartao(f"comportamental-{n}", "comportamental", None, n, p))
+            lista.append(questao(f"{dados['item']}-{n}", "pergunta", dados["item"], n, p))
+    for arquivo, prefixo in (("comportamentais.toml", "comportamental"), ("entrevista.toml", "entrevista")):
+        for n, p in enumerate(_toml(ACERVO / arquivo)["pergunta"], 1):
+            lista.append(questao(f"{prefixo}-{n}", "comportamental", None, n, p))
     for p in problemas().values():
         conteudo = {c: p.dados[c] for c in ("titulo", "padrao", "dificuldade", "abordagem", "complexidade")}
         conteudo |= {

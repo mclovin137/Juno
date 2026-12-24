@@ -214,7 +214,8 @@ async def salvar_vaga(request: Request, campos: Campos) -> RedirectResponse:
 
 
 async def _comportamentais(banco: Banco) -> list[dict]:
-    linhas = await banco.ler("SELECT * FROM cartao WHERE tipo = 'comportamental' AND ativo = 1 ORDER BY random()")
+    linhas = await banco.ler("""SELECT * FROM cartao WHERE tipo = 'comportamental' AND ativo = 1
+           AND conteudo ->> 'competencia' IS NOT NULL ORDER BY random()""")
     return [{**x, "conteudo": json.loads(x["conteudo"])} for x in linhas]
 
 
@@ -285,7 +286,11 @@ async def simulados(request: Request) -> str:
 @rotas.post("/simulado")
 async def comecar_simulado(request: Request, campos: Campos) -> RedirectResponse:
     id, inicio = str(uuid.uuid4()), agora(request).isoformat(timespec="seconds")
-    await servico.abrir_simulado(request.state.banco, id, inicio, dict(campos).get("vaga_id") or None)
+    dados = dict(campos)
+    formato = dados.get("formato", "codigo")
+    if formato not in paginas.FORMATOS:
+        raise HTTPException(422, "formato desconhecido")
+    await servico.abrir_simulado(request.state.banco, id, inicio, dados.get("vaga_id") or None, formato)
     return ir(f"/simulado/{id}")
 
 

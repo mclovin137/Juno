@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 from juno.nucleo.agenda import Tentativa, limitar_nota, refazer
 from juno.nucleo.dia import Atividade, Cartao, montar
-from juno.nucleo.entrevista import avaliar_star, resumir, sortear
+from juno.nucleo.entrevista import avaliar_star, resumir, roteirizar, sortear
 from juno.worker.banco import Banco, Comando, Conflito
 
 PRAZO_DO_SIMULADO = timedelta(minutes=60)  # 45 de treino e uma folga
@@ -16,7 +16,7 @@ TABELAS = {
     "item_perfil": ("id", "nome", "trilha", "ordem", "nivel_prova"),
     "cartao": ("id", "tipo", "item_id", "posicao", "versao", "conteudo", "ativo"),
     "vaga": ("id", "nome", "itens", "ate"),
-    "simulado": ("id", "dia", "inicio", "fim", "vaga_id", "cartoes"),
+    "simulado": ("id", "dia", "inicio", "fim", "vaga_id", "cartoes", "formato"),
     "tentativa": (
         *("id", "cartao_id", "tipo", "linguagem", "minutos", "passou"),
         *("nota", "dia", "criada_em", "moveu", "simulado_id"),
@@ -227,6 +227,8 @@ async def exportar(banco: Banco, tabela: str) -> list[dict]:
 
 async def importar(banco: Banco, tabela: str, linhas: list[dict]) -> None:
     """Pula linha idêntica à que já existe, para retomar uma importação; linha diferente é conflito."""
+    # Exportação antiga pode não ter uma coluna nova: ela entra vazia.
+    linhas = [{c: linha.get(c) for c in TABELAS[tabela]} for linha in linhas]
     chave = TABELAS[tabela][0]
     ids = [linha[chave] for linha in linhas]
     colunas = ", ".join(TABELAS[tabela])
@@ -243,13 +245,20 @@ async def salvar_historia(banco: Banco, campos: Mapping[str, str]) -> tuple[str,
     return estado, faltas
 
 
-async def abrir_simulado(banco: Banco, id: str, agora: str, vaga_id: str | None) -> None:
-    cartoes = await banco.ler("SELECT id, tipo, item_id FROM cartao WHERE ativo = 1")
+async def abrir_simulado(banco: Banco, id: str, agora: str, vaga_id: str | None, formato: str) -> None:
+    cartoes = await banco.ler(
+        """SELECT id, tipo, item_id, json_extract(conteudo, '$.roteiros.' || (?1 ->> 'formato')) AS ordem,
+             conteudo ->> 'roteiros' IS NOT NULL AS de_roteiro FROM cartao WHERE ativo = 1""",
+        {"formato": formato},
+    )
     vagas = await banco.ler("SELECT itens FROM vaga WHERE id = ?1 ->> 'id'", {"id": vaga_id})
     itens = json.loads(vagas[0]["itens"]) if vagas else []
-    escolha = json.dumps(sortear(cartoes, id, itens))
+    if formato == "codigo":
+        escolha = sortear([c for c in cartoes if not c["de_roteiro"]], id, itens)
+    else:
+        escolha = roteirizar(cartoes, id, formato == "tecnica", itens)
     linha = {"id": id, "dia": agora[:10], "inicio": agora, "fim": None}
-    linha |= {"vaga_id": vaga_id if vagas else None, "cartoes": escolha}
+    linha |= {"vaga_id": vaga_id if vagas else None, "cartoes": json.dumps(escolha), "formato": formato}
     await banco.gravar(
         ("UPDATE simulado SET fim = ?1 ->> 'agora' WHERE fim IS NULL", {"agora": agora}),
         inserir("simulado", [linha]),

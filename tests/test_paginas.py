@@ -104,8 +104,8 @@ def test_simulado_do_comeco_ao_resumo(navegador):
 
 def test_progresso_aponta_o_ponto_mais_fraco(navegador):
     for n in (1, 2, 3):
-        navegador.post(f"/cartao/kafka-{n}", data={"tipo": "pergunta", "nota": "1"})
-        navegador.post(f"/cartao/java-{n}", data={"tipo": "pergunta", "nota": "5"})
+        navegador.post(f"/cartao/rabbitmq-{n}", data={"tipo": "pergunta", "nota": "1"})
+        navegador.post(f"/cartao/quarkus-{n}", data={"tipo": "pergunta", "nota": "5"})
     pagina = navegador.get("/progresso").text
     assert "Ponto mais fraco: Mensageria, com 0% de acerto." in pagina
     assert "2 de 42 itens" in pagina
@@ -164,6 +164,50 @@ def test_erro_de_formulario_vira_pagina(navegador):
     r = navegador.post("/vagas", data={"nome": "a" * 101, "ate": "2099-01-01"})
     assert r.status_code == 422 and "acima de 100 caracteres" in r.text and "<h1>" in r.text
     assert "<h1>" in navegador.get("/cartao/nao-existe").text
+
+
+def conversar(navegador, formato):
+    endereco = navegador.post("/simulado", data={"formato": formato}).headers["location"]
+    vistas = []
+    while proxima := re.findall(r'href="/cartao/([^?"]+)\?atividade=(\w+)"', navegador.get(endereco).text):
+        assert len(proxima) == 1  # uma pergunta por vez
+        id, tipo = proxima[0]
+        vistas.append(id)
+        assert navegador.post(f"/cartao/{id}", data={"tipo": tipo, "nota": "4"}).headers["location"] == endereco
+    return endereco, vistas
+
+
+def test_conversa_tecnica_segue_o_roteiro(navegador):
+    endereco, vistas = conversar(navegador, "tecnica")
+    assert vistas[:6] == [f"entrevista-{n}" for n in range(1, 7)]
+    assert len(vistas) == len(set(vistas)) == 11
+    assert all("entrevista" not in id for id in vistas[6:9])
+    assert vistas[9:] == ["entrevista-13", "entrevista-17"]
+    assert "Você respondeu a todas" in navegador.get(endereco).text
+    navegador.post(f"{endereco}/encerrar")
+    assert "11 de 11 respondidos" in navegador.get(endereco).text
+    assert "Conversa técnica" in navegador.get("/simulado").text
+
+
+def test_conversa_com_rh_nao_tem_pergunta_tecnica(navegador):
+    _, vistas = conversar(navegador, "rh")
+    assert vistas == [f"entrevista-{n}" for n in range(7, 18)]
+
+
+def test_formato_desconhecido(navegador):
+    assert navegador.post("/simulado", data={"formato": "x"}).status_code == 422
+
+
+def test_pergunta_da_conversa_mostra_pontos_e_aprofundamento(navegador):
+    pagina = navegador.get("/cartao/entrevista-2?atividade=comportamental").text
+    assert "Strangler Fig" in pagina and "Se insistirem" in pagina and 'data-fala="2"' in pagina
+
+
+def test_perguntas_do_roteiro_nao_entram_no_sorteio_de_historias(navegador):
+    for _ in range(20):
+        assert "/cartao/entrevista-" not in navegador.get("/historias").text
+        endereco = navegador.post("/simulado", data={"formato": "codigo"}).headers["location"]
+        assert "/cartao/entrevista-" not in navegador.get(endereco).text
 
 
 def test_dado_ausente_no_formulario(navegador):

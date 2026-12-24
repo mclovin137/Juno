@@ -88,6 +88,19 @@ def test_importacao_invalida_ou_ausente_explica(juno):
     assert "não é uma exportação" in juno("importar", "ruim.json", codigo=1)
 
 
+def test_exportacao_antiga_sem_coluna_nova_ainda_entra(juno, tmp_path):
+    juno("exportar", "copia.json")
+    dados = json.loads(Path("copia.json").read_text())
+    antigo = {"id": "s1", "dia": "2026-12-24", "inicio": "2026-12-24T10:00:00", "fim": None, "vaga_id": None}
+    dados["simulado"] = [{**antigo, "cartoes": "[]"}]
+    Path("copia.json").write_text(json.dumps(dados))
+    (tmp_path / "dados" / "juno.db").unlink()
+    juno("importar", "copia.json")
+    juno("importar", "copia.json")
+    (s,) = cliente.Cliente().pedir("GET", "/api/dados/simulado")
+    assert s["formato"] is None
+
+
 def test_lotes_respeitam_o_limite_do_servidor():
     linhas = [{"id": str(i), "texto": "á" * 3000} for i in range(100)]
     grupos = list(comandos.lotes(linhas))
