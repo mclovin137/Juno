@@ -1,0 +1,22 @@
+titulo = "Fechamento de símbolos"
+padrao = "Pilha"
+dificuldade = "fácil"
+posicao = 4
+link = "https://leetcode.com/problems/valid-parentheses/"
+abordagem = "Empilhe o que abre; ao fechar, o topo precisa ser o par."
+complexidade = "O(n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    boolean parentesesValidos(String texto) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def parenteses_validos(texto: str) -> bool:
+    raise NotImplementedError("escreva aqui")
+'''

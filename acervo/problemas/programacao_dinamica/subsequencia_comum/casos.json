@@ -1,0 +1,9 @@
+{"funcao": "subsequencia_comum",
+  "casos": [
+    {"entrada": ["abcde", "ace"], "saida": 3},
+    {"entrada": ["abc", "abc"], "saida": 3},
+    {"entrada": ["abc", "def"], "saida": 0},
+    {"entrada": ["", "a"], "saida": 0},
+    {"entrada": ["bsbininm", "jmjkbkjkv"], "saida": 1}
+  ]
+}

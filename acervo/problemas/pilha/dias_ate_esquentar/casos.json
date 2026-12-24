@@ -1,0 +1,7 @@
+{"funcao": "dias_ate_esquentar",
+  "casos": [
+    {"entrada": [[73, 74, 75, 71, 69, 72, 76, 73]], "saida": [1, 1, 4, 2, 1, 1, 0, 0]},
+    {"entrada": [[30, 40, 50]], "saida": [1, 1, 0]},
+    {"entrada": [[50, 40, 40]], "saida": [0, 0, 0]}
+  ]
+}

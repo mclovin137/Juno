@@ -1,0 +1,9 @@
+{"funcao": "trecho_com_trocas",
+  "casos": [
+    {"entrada": ["ABAB", 2], "saida": 4},
+    {"entrada": ["AABABBA", 1], "saida": 4},
+    {"entrada": ["", 2], "saida": 0},
+    {"entrada": ["ABCDE", 0], "saida": 1},
+    {"entrada": ["ABBB", 2], "saida": 4}
+  ]
+}

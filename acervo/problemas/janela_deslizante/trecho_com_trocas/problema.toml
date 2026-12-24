@@ -1,0 +1,22 @@
+titulo = "Trecho igual com k trocas"
+padrao = "Janela deslizante"
+dificuldade = "médio"
+posicao = 15
+link = "https://leetcode.com/problems/longest-repeating-character-replacement/"
+abordagem = "A janela vale enquanto tamanho menos a letra mais frequente couber em k; senão, ande com o início."
+complexidade = "O(n) de tempo e O(1) de espaço, porque o alfabeto é fixo"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int trechoComTrocas(String texto, int k) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def trecho_com_trocas(texto: str, k: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''
