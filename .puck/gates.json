@@ -1,0 +1,15 @@
+{
+  "versao_esquema": 1,
+  "testes": {
+    "argv": ["uv", "run", "--extra", "cli", "pytest", "-q"],
+    "timeout_s": 600,
+    "codigos_falha": [1]
+  },
+  "extras": {
+    "implementar": [
+      {"id": "arquitetura", "argv": ["scripts/ci/architecture-review.sh"], "timeout_s": 60}
+    ]
+  },
+  "revisores_criticos": ["neo"],
+  "checks": ["testes-e-segredos"]
+}

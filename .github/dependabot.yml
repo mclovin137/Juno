@@ -1,0 +1,22 @@
+# PRs de atualização vão para dev. Versão nova só entra 7 dias depois de publicada.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly, timezone: America/Sao_Paulo }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "chore(deps)" }
+    labels: [dependencias, seguranca]
+    groups:
+      actions-minor-patch: { update-types: [minor, patch] }
+  - package-ecosystem: pip
+    directories: [/, /scripts/ci]
+    target-branch: dev
+    cooldown: { default-days: 7 }
+    schedule: { interval: weekly, timezone: America/Sao_Paulo }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "chore(deps)" }
+    labels: [dependencias, seguranca]
+    groups:
+      pip-minor-patch: { update-types: [minor, patch] }
