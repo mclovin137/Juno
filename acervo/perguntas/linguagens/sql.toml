@@ -8,7 +8,7 @@ resposta = "A ordem lógica é FROM e JOIN, WHERE, GROUP BY, HAVING, SELECT, DIS
 [[pergunta]]
 titulo = "Lock otimista ou pessimista: como evitar atualizações perdidas no banco?"
 avalia = "Concorrência na camada de dados, frequente em finanças e logística."
-resposta = "O lock pessimista bloqueia a linha na leitura (SELECT … FOR UPDATE, @Lock(PESSIMISTIC_WRITE)): quem chega depois espera. É bom quando a disputa é alta e o conflito é caro, como o saldo de uma conta. O lock otimista não bloqueia: grava com uma coluna de versão (@Version no JPA) e, se outro gravou antes, a atualização falha (OptimisticLockException) e a operação é repetida ou o usuário é avisado. É bom quando conflitos são raros, como na edição de um cadastro. Uma terceira opção, muitas vezes a melhor, é a operação atômica no banco: UPDATE conta SET saldo = saldo -:v WHERE id =:id AND saldo >=:v, que valida e altera numa única instrução."
+resposta = "O lock pessimista bloqueia a linha na leitura (SELECT … FOR UPDATE, @Lock(PESSIMISTIC_WRITE)): quem chega depois espera. É bom quando a disputa é alta e o conflito é caro, como o saldo de uma conta. O lock otimista não bloqueia: grava com uma coluna de versão (@Version no JPA) e, se outro gravou antes, a atualização falha (OptimisticLockException) e a operação é repetida ou o usuário é avisado. É bom quando conflitos são raros, como na edição de um cadastro. Uma terceira opção, muitas vezes a melhor, é a operação atômica no banco: UPDATE conta SET saldo = saldo - :v WHERE id = :id AND saldo >= :v, que valida e altera numa única instrução."
 
 [[pergunta]]
 titulo = "Conte uma consulta que você deixou mais rápida."

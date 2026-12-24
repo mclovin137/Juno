@@ -2,7 +2,7 @@
   "funcao": "consulta",
   "esquema": "CREATE TABLE pessoa (id INTEGER PRIMARY KEY, nome TEXT, area TEXT, salario INTEGER);",
   "casos": [
-    {"entrada": ["INSERT INTO pessoa VALUES (1, 'Ana', 'TI', 9), (2, 'Bia', 'TI', 9), (3, 'Caio', 'TI', 7), (4, 'Davi', 'TI', 5), (5, 'Eva', 'RH', 4);"], "saida": [["RH", "Eva", 4], ["TI", "Ana", 9], ["TI", "Bia", 9], ["TI", "Caio", 7]]},
+    {"entrada": ["INSERT INTO pessoa VALUES (1, 'Bia', 'TI', 9), (2, 'Ana', 'TI', 9), (3, 'Caio', 'TI', 7), (4, 'Davi', 'TI', 5), (5, 'Eva', 'RH', 4);"], "saida": [["RH", "Eva", 4], ["TI", "Ana", 9], ["TI", "Bia", 9], ["TI", "Caio", 7]]},
     {"entrada": [""], "saida": []}
   ]
 }

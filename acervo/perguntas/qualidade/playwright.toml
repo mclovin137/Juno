@@ -3,7 +3,7 @@ item = "playwright"
 [[pergunta]]
 titulo = "Como você usa o Playwright nos testes de ponta a ponta?"
 avalia = "Testes de interface do seu currículo."
-resposta = "Uso o Playwright para os fluxos críticos do usuário, como cotar, contratar e acompanhar uma entrega, rodando na esteira contra um ambiente de teste com dados controlados. Ele espera os elementos automaticamente, o que reduz testes instáveis; prefiro localizadores pelo papel e texto (getByRole, getByLabel), que quebram menos com mudanças de layout. Também intercepta a rede para simular respostas de APIs e grava trace e vídeo das falhas. Os cuidados: poucos testes de ponta a ponta e muitos de unidade e integração (a pirâmide), dados de teste criados por API e não pela interface, e testes independentes entre si para rodar em paralelo."
+resposta = "Uso o Playwright para os fluxos críticos do usuário, como entrar, comprar e acompanhar um pedido, rodando na esteira contra um ambiente de teste com dados controlados. Ele espera os elementos automaticamente, o que reduz testes instáveis; prefiro localizadores pelo papel e texto (getByRole, getByLabel), que quebram menos com mudanças de layout. Também intercepta a rede para simular respostas de APIs e grava trace e vídeo das falhas. Os cuidados: poucos testes de ponta a ponta e muitos de unidade e integração (a pirâmide), dados de teste criados por API e não pela interface, e testes independentes entre si para rodar em paralelo."
 
 [[pergunta]]
 titulo = "Um teste E2E falha uma vez a cada dez. Como você trata?"
