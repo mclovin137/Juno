@@ -4,14 +4,18 @@ import re
 from collections.abc import Mapping, Sequence
 from random import Random
 
-CAMPOS = ("situacao", "tarefa", "acao", "resultado")
+ROTULOS = {"situacao": "Situação", "tarefa": "Tarefa", "acao": "Ação", "resultado": "Resultado"}
+CAMPOS = tuple(ROTULOS)
+MINIMO = 20
 RELATIVO = re.compile(r"\d\s*(%|x\b|vezes)|\bde \d+\S* para \d+|metade|dobr", re.I)
 PERGUNTAS_NO_SIMULADO = 5
 
 
 def avaliar_star(historia: Mapping[str, str]) -> tuple[str, list[str]]:
     """Devolve o estado (pronta ou rascunho) e o que falta ou merece atenção."""
-    faltas = [f"Preencha {c}." for c in CAMPOS if len(historia[c].strip()) < 20]
+    faltas = [
+        f"{ROTULOS[c]}: escreva pelo menos {MINIMO} caracteres." for c in CAMPOS if len(historia[c].strip()) < MINIMO
+    ]
     if not re.search(r"\d", historia["resultado"]):
         faltas.append("O resultado precisa de um número real.")
     if not historia["evidencia"].strip():

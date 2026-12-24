@@ -9,8 +9,10 @@ from typing import Annotated, Literal
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import AwareDatetime, BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from juno.worker import acesso, paginas, servico
 from juno.worker.banco import Banco, Conflito
@@ -32,6 +34,7 @@ CABECALHOS = {
 CSP_DO_EXECUTOR = (
     "default-src 'none'; connect-src https://cdn.jsdelivr.net; script-src https://cdn.jsdelivr.net 'wasm-unsafe-eval'"
 )
+Minutos = Annotated[int, Query(ge=5, le=240)]
 LIMITE_DO_CORPO = 1_000_000
 
 
@@ -68,17 +71,20 @@ def agora(request: Request) -> datetime:
 
 async def formulario(request: Request) -> list[tuple[str, str]]:
     corpo = (await request.body()).decode("utf-8", "replace")
-    return parse_qsl(corpo, keep_blank_values=True)
+    # O navegador manda CRLF em cada quebra de linha, mas conta 1 caractere no maxlength.
+    return [(c, v.replace("\r\n", "\n")) for c, v in parse_qsl(corpo, keep_blank_values=True)]
 
 
 Campos = Annotated[list[tuple[str, str]], Depends(formulario)]
 
 
-def textos(campos: list[tuple[str, str]], nomes: Iterable[str]) -> dict[str, str]:
+def textos(
+    campos: list[tuple[str, str]], nomes: Iterable[str], limite: int = paginas.LIMITE_DO_TEXTO
+) -> dict[str, str]:
     """Texto longo demais é recusado, nunca cortado."""
     dados = {nome: dict(campos).get(nome, "") for nome in nomes}
-    if any(len(texto) > paginas.LIMITE_DO_TEXTO for texto in dados.values()):
-        raise HTTPException(422, f"texto acima de {paginas.LIMITE_DO_TEXTO} caracteres; volte e encurte")
+    if any(len(texto) > limite for texto in dados.values()):
+        raise HTTPException(422, f"texto acima de {limite} caracteres; volte e encurte")
     return dados
 
 
@@ -108,7 +114,7 @@ async def _registrar(request: Request, nova: NovaTentativa) -> dict:
 
 
 @rotas.get("/api/hoje")
-async def api_hoje(request: Request, minutos: Annotated[int, Query(ge=5, le=240)] = 45) -> list[dict]:
+async def api_hoje(request: Request, minutos: Minutos = 45) -> list[dict]:
     return await servico.hoje(request.state.banco, agora(request).date(), minutos)
 
 
@@ -149,17 +155,17 @@ async def api_importar(request: Request, tabela: str, linhas: list[dict]) -> Non
 
 
 @rotas.get("/", response_class=HTMLResponse)
-async def hoje(request: Request, minutos: Annotated[int, Query(ge=5, le=240)] = 45) -> str:
+async def hoje(request: Request, minutos: Minutos = 45) -> str:
     banco, dia = request.state.banco, agora(request).date()
     return paginas.hoje(await servico.hoje(banco, dia, minutos), minutos, await servico.foco(banco, dia))
 
 
 @rotas.get("/cartao/{id}", response_class=HTMLResponse)
-async def cartao(request: Request, id: IdNoCaminho, atividade: Atividade = "pergunta") -> str:
+async def cartao(request: Request, id: IdNoCaminho, atividade: Atividade = "pergunta", minutos: Minutos = 45) -> str:
     c = await servico.cartao(request.state.banco, id)
     if c["tipo"] == "problema" and atividade not in ("relembrar", "resolver"):
         atividade = "resolver"
-    return paginas.cartao(c, atividade if c["tipo"] == "problema" else c["tipo"])
+    return paginas.cartao(c, atividade if c["tipo"] == "problema" else c["tipo"], minutos)
 
 
 @rotas.post("/cartao/{id}")
@@ -174,21 +180,19 @@ async def avaliar(request: Request, id: IdNoCaminho, campos: Campos) -> Redirect
         linguagem=dados.get("linguagem") or None,
         passou=dados.get("passou") or None,
     )
-    await _registrar(request, nova)
-    abertos = await request.state.banco.ler(
-        """SELECT id FROM simulado WHERE fim IS NULL AND dia = ?1 ->> 'dia'
-           AND ?1 ->> 'id' IN (SELECT value FROM json_each(cartoes))""",
-        {"id": id, "dia": agora(request).date().isoformat()},
-    )
-    return ir(f"/simulado/{abertos[0]['id']}" if abertos else "/")
+    registro = await _registrar(request, nova)
+    if registro["simulado"]:
+        return ir(f"/simulado/{registro['simulado']}")
+    tempo = dados.get("tempo", "")
+    return ir(f"/?minutos={tempo}" if tempo.isdecimal() else "/")
 
 
 @rotas.get("/codigo/{id}", response_class=HTMLResponse)
-async def codigo(request: Request, id: IdNoCaminho) -> str:
+async def codigo(request: Request, id: IdNoCaminho, minutos: Minutos = 45) -> str:
     c = await servico.cartao(request.state.banco, id)
     if "python" not in c["conteudo"].get("linguagens", ()):
         raise servico.NaoEncontrado(id)
-    return paginas.codigo(c)
+    return paginas.codigo(c, minutos)
 
 
 @rotas.get("/progresso", response_class=HTMLResponse)
@@ -200,10 +204,10 @@ async def progresso(request: Request) -> str:
 
 @rotas.post("/vagas")
 async def salvar_vaga(request: Request, campos: Campos) -> RedirectResponse:
-    dados = dict(campos)
+    dados = textos(campos, ["nome", "ate"], limite=100)
     conhecidos = {i["id"] for i in await servico.exportar(request.state.banco, "item_perfil")}
     itens = [v for c, v in campos if c == "itens" and v in conhecidos]
-    linha = {"id": str(uuid.uuid4()), "nome": dados["nome"][:100], "itens": json.dumps(itens)}
+    linha = {"id": str(uuid.uuid4()), "nome": dados["nome"], "itens": json.dumps(itens)}
     linha["ate"] = date.fromisoformat(dados["ate"]).isoformat()
     await request.state.banco.gravar(servico.inserir("vaga", [linha]))
     return ir("/progresso")
@@ -270,7 +274,9 @@ async def melhorar_real(request: Request, id: IdNoCaminho, campos: Campos) -> Re
 async def simulados(request: Request) -> str:
     banco = request.state.banco
     lista = await banco.ler(
-        """SELECT s.*, v.nome AS vaga FROM simulado s LEFT JOIN vaga v ON v.id = s.vaga_id
+        """SELECT s.*, v.nome AS vaga, json_array_length(s.cartoes) AS total,
+             (SELECT count(DISTINCT cartao_id) FROM tentativa t WHERE t.simulado_id = s.id) AS feitos
+           FROM simulado s LEFT JOIN vaga v ON v.id = s.vaga_id
            ORDER BY s.inicio DESC LIMIT 30"""
     )
     return paginas.simulados(lista, await banco.ler("SELECT id, nome FROM vaga ORDER BY ate DESC"))
@@ -307,7 +313,7 @@ def criar_app(ambiente: Callable[[Request], Ambiente]) -> FastAPI:
         if len(a.hash_do_token) != 64:
             return JSONResponse({"detail": "JUNO_TOKEN_HASH não configurado"}, 503)
         tamanho = request.headers.get("content-length", "")
-        if request.method != "GET" and not tamanho.isdecimal():
+        if request.method != "GET" and (not tamanho.isdecimal() or "transfer-encoding" in request.headers):
             return JSONResponse({"detail": "informe Content-Length"}, 411)
         if int(tamanho or 0) > LIMITE_DO_CORPO:
             return JSONResponse({"detail": "corpo grande demais"}, 413)
@@ -328,7 +334,7 @@ def criar_app(ambiente: Callable[[Request], Ambiente]) -> FastAPI:
             return HTMLResponse(paginas.entrar("Token incorreto."), 401)
         resposta = ir("/")
         resposta.set_cookie(
-            acesso.COOKIE,
+            acesso.nome_do_cookie(request.state.hash),
             acesso.criar_sessao(request.state.hash),
             max_age=acesso.DURACAO,
             httponly=True,
@@ -338,8 +344,22 @@ def criar_app(ambiente: Callable[[Request], Ambiente]) -> FastAPI:
         return resposta
 
     app.include_router(rotas)
-    app.add_exception_handler(servico.NaoEncontrado, lambda r, e: JSONResponse({"detail": f"{e} não existe"}, 404))
-    app.add_exception_handler(Conflito, lambda r, e: JSONResponse({"detail": str(e)}, 409))
-    for tipo in (ValueError, KeyError):
-        app.add_exception_handler(tipo, lambda r, e: JSONResponse({"detail": "dado inválido"}, 422))
+
+    def falha(codigo: int, mensagem: str | None = None) -> Callable:
+        async def responder(request: Request, erro: Exception) -> Response:
+            texto = mensagem or str(getattr(erro, "detail", erro))
+            situacao = getattr(erro, "status_code", codigo)
+            if situacao == 303:
+                return RedirectResponse(erro.headers["Location"], 303)
+            if request.url.path.startswith("/api/"):
+                return JSONResponse({"detail": texto}, situacao)
+            return HTMLResponse(paginas.erro(texto), situacao)
+
+        return responder
+
+    app.add_exception_handler(StarletteHTTPException, falha(500))
+    app.add_exception_handler(servico.NaoEncontrado, falha(404, "Não encontrado."))
+    app.add_exception_handler(Conflito, falha(409))
+    for tipo in (RequestValidationError, ValueError, KeyError, OverflowError):
+        app.add_exception_handler(tipo, falha(422, "Dado inválido ou ausente."))
     return app

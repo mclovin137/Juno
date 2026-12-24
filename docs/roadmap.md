@@ -20,6 +20,16 @@
 
 A especificação previa duas semanas de uso, sem programar, entre as etapas 1 e 2. Em 24/12/2026 o dono pediu o desenvolvimento até o fim do roadmap, então a pausa passa para depois da v0.1.0. O que atrapalhar nesse período vira a v0.2.0.
 
+### Revisões feitas em 24/12/2026
+
+| Revisor | Achou | Situação |
+|---|---|---|
+| Neo (segurança), rodada 1 | 2 bloqueantes, 4 médias, 4 baixas | Corrigidas; corrida na agenda aceita e documentada |
+| Neo (segurança), rodada 2 | Nenhum bloqueante, 5 médias, 9 baixas | Corrigidas as do código e da CI |
+| Patrick Jane (QA) | 2 bloqueantes, 8 médias, 9 baixas | Corrigidas, com `tests/test_casos.py` para soluções erradas |
+
+As correções da última rodada têm teste, mas não passaram por nova revisão: o Puck limita a duas rodadas. A revisão humana ainda não aconteceu.
+
 ### O que não pôde ser executado no desenvolvimento
 
 | Item | Etapa | Por que não | Depende de | Como resolver |

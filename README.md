@@ -34,6 +34,8 @@ Sem configurar nada, os dados ficam em `~/.juno`, neste computador. `juno --help
 | 0 a 2 | Não saiu, ou algum caso falhou: volta amanhã |
 | 3 a 5 | Saiu, do mais difícil ao mais fácil: volta cada vez mais tarde |
 
+Repetir antes da data fica no histórico, mas não muda a agenda. Ao treinar de novo um problema, o arquivo volta ao modelo, e a sua versão anterior fica guardada ao lado.
+
 ## Usar no celular, de graça
 
 O Juno roda no plano grátis da Cloudflare. Precisa de Node e de uma conta.

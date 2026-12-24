@@ -1,12 +1,13 @@
 // Roda a solução num Web Worker, que é encerrado se passar do limite.
 const LIMITE = 10000;
+const LIMITE_DA_CARGA = 90000;
 const [editor, botao, saida, avaliar] = ["codigo", "rodar", "saida", "avaliar"].map((id) => document.getElementById(id));
 
 botao.addEventListener("click", () => {
   botao.disabled = true;
   saida.textContent = "Carregando o Python…";
   const executor = new Worker("/static/executor.js");
-  let relogio;
+  let relogio = setTimeout(() => executor.onerror(), LIMITE_DA_CARGA);
   const terminar = (texto, passou) => {
     clearTimeout(relogio);
     executor.terminate();
@@ -21,7 +22,10 @@ botao.addEventListener("click", () => {
     avaliar.hidden = true;
   };
   executor.onmessage = ({ data }) => {
-    if (data.pronto) {
+    if (data.semPython) {
+      executor.onerror();
+    } else if (data.pronto) {
+      clearTimeout(relogio);
       saida.textContent = "Rodando…";
       relogio = setTimeout(() => terminar("Passou de 10 segundos. Há um laço infinito?", false), LIMITE);
       executor.postMessage({ codigo: editor.value, casos: editor.dataset.casos });

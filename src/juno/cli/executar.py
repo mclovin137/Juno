@@ -28,13 +28,17 @@ class Resultado:
 
 
 class Falha(Exception):
-    """Não chegou a rodar os casos: erro de compilação, tempo esgotado ou programa ausente."""
+    """A solução não chegou ao fim: erro de compilação, tempo esgotado ou saída antecipada."""
+
+
+class SemFerramenta(Exception):
+    """Falta um programa neste computador. Não diz nada sobre a solução."""
 
 
 def _rodar(comando: list[str], limite: float, etapa: str) -> None:
     ambiente = {c: v for c, v in os.environ.items() if not c.startswith("JUNO_")}
     if not shutil.which(comando[0]):
-        raise Falha(f"{comando[0]} não está instalado.")
+        raise SemFerramenta(f"{comando[0]} não está instalado neste computador.")
     try:
         processo = subprocess.run(  # nosec B603
             comando, timeout=limite, env=ambiente, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True

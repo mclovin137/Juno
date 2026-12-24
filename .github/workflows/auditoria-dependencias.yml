@@ -16,7 +16,7 @@ on:
       - "**/package-lock.json"
       - "**/requirements*.txt"
       - "**/pyproject.toml"
-      - "**/poetry.lock"
+      - "**/uv.lock"
       - "**/pom.xml"
       - "**/build.gradle*"
       - "**/go.mod"
@@ -54,13 +54,13 @@ jobs:
 
       - name: pip-audit
         run: |
-          if [ -f requirements.txt ]; then
+          if [ -f requirements-dev.txt ]; then
             # venv fora da árvore: o python3 do sistema não aceita instalação global e, com -I, perde o user site.
             python3 -I -m venv "$RUNNER_TEMP/pip-audit"
             "$RUNNER_TEMP/pip-audit/bin/python" -I -m pip install --quiet --disable-pip-version-check \
               --require-hashes --only-binary :all: -r scripts/ci/requirements-pip-audit.txt
             rc=0
-            "$RUNNER_TEMP/pip-audit/bin/pip-audit" -r requirements.txt -f json -o "$RUNNER_TEMP/aud/pip.json" || rc=$?
+            "$RUNNER_TEMP/pip-audit/bin/pip-audit" --require-hashes --disable-pip -r requirements-dev.txt -f json -o "$RUNNER_TEMP/aud/pip.json" || rc=$?
             [ "$rc" -le 1 ] || { echo "pip-audit falhou (rc=$rc)"; exit "$rc"; }
           fi
 

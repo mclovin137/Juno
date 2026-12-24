@@ -7,6 +7,7 @@ import getpass
 import json
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -32,7 +33,9 @@ def main(url: str) -> int:
         raise SystemExit("Use o endereço https do Worker.")
     token = getpass.getpass("Token: ")
     comando = ["uv", "run", "--group", "worker", "pywrangler", "tail", "--format", "json"]
-    tail = subprocess.Popen(comando, stdout=subprocess.PIPE, text=True)
+    # Vai para arquivo: um pipe cheio pararia o tail no meio da medição.
+    registro = tempfile.TemporaryFile("w+", encoding="utf-8")
+    tail = subprocess.Popen(comando, stdout=registro)
     time.sleep(10)
     for _ in range(20):
         for caminho in CAMINHOS:
@@ -40,7 +43,9 @@ def main(url: str) -> int:
             urllib.request.urlopen(pedido, timeout=30).read()
     time.sleep(5)
     tail.terminate()
-    lista = eventos(tail.communicate()[0])
+    tail.wait(timeout=30)
+    registro.seek(0)
+    lista = eventos(registro.read())
     tempos = sorted(e["cpuTime"] for e in lista if "cpuTime" in e)
     if not tempos:
         raise SystemExit("O tail não trouxe eventos. Rode de novo.")
