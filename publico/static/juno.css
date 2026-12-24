@@ -41,6 +41,9 @@ nav a[aria-current] { color: var(--texto); font-weight: 600; box-shadow: inset 0
 .opcoes a { padding: 0.4rem; white-space: nowrap; }
 .opcoes a[aria-current], button:not(.notas *), .botao { background: var(--primaria); color: var(--sobre-primaria); border-color: transparent; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+.assuntos { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.assuntos a { display: inline-flex; align-items: center; min-height: 2.25rem; }
+.assuntos a[aria-current] { color: var(--texto); font-weight: 600; }
 summary { width: 100%; margin-bottom: 0.5rem; text-align: center; }
 .notas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .notas button { flex-direction: column; line-height: 1.25; font-size: 0.875rem; }
@@ -64,3 +67,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--borda); }
 section { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borda); }
+.leitura summary { display: grid; justify-content: stretch; gap: 0.15rem; padding: 0.75rem 1rem; text-align: left; border-color: var(--borda); }
+.leitura[open] { margin-bottom: 1.5rem; }

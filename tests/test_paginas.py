@@ -28,7 +28,18 @@ def test_html_escapa_texto_e_atributo():
 @pytest.mark.parametrize(
     "caminho",
     [
-        *("/", "/?minutos=15", "/progresso", "/historias", "/historias/nova", "/reais", "/simulado", "/entrar"),
+        *(
+            "/",
+            "/?minutos=15",
+            "/progresso",
+            "/estudar",
+            "/estudar?busca=saga",
+            "/historias",
+            "/historias/nova",
+            "/reais",
+            "/simulado",
+            "/entrar",
+        ),
         *("/cartao/java-1", "/cartao/soma_de_dois", "/cartao/soma_de_dois?atividade=relembrar"),
         *("/cartao/comportamental-1?atividade=comportamental", "/codigo/soma_de_dois"),
     ],
@@ -208,6 +219,18 @@ def test_perguntas_do_roteiro_nao_entram_no_sorteio_de_historias(navegador):
         assert "/cartao/entrevista-" not in navegador.get("/historias").text
         endereco = navegador.post("/simulado", data={"formato": "codigo"}).headers["location"]
         assert "/cartao/entrevista-" not in navegador.get(endereco).text
+
+
+def test_estudar_mostra_e_busca_sem_mexer_na_agenda(navegador):
+    conversa = navegador.get("/estudar").text
+    assert "Me conte sua trajetória" in conversa and "O que soa sênior" in conversa
+    assert "29 perguntas" in conversa
+    mensageria = navegador.get("/estudar", params={"assunto": "Mensageria"}).text
+    assert "Kafka ou RabbitMQ" in mensageria and "HashMap" not in mensageria
+    achadas = navegador.get("/estudar", params={"assunto": "Mensageria", "busca": "hashmap"}).text
+    assert "Como o HashMap funciona por dentro?" in achadas
+    assert "0 perguntas" in navegador.get("/estudar", params={"busca": "100%' OR 1=1 --"}).text
+    assert navegador.get("/api/dados/tentativa").json() == []
 
 
 def test_dado_ausente_no_formulario(navegador):
