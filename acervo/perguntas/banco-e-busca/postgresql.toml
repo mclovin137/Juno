@@ -1,0 +1,39 @@
+item = "postgresql"
+
+[[pergunta]]
+titulo = "O que é MVCC e por que o VACUUM existe?"
+avalia = "Funcionamento interno que explica problemas reais."
+resposta = "Cada UPDATE cria uma nova versão da linha, e cada transação enxerga as versões válidas para ela. Assim leitura não bloqueia escrita. As versões mortas ficam na tabela até o VACUUM liberar o espaço para reuso. Transação aberta por muito tempo impede a limpeza e faz a tabela inchar. O autovacuum também atualiza estatísticas e evita o esgotamento dos ids de transação."
+
+[[pergunta]]
+titulo = "Uma consulta ficou lenta em produção. Qual o seu passo a passo?"
+avalia = "Método de diagnóstico."
+resposta = "Confirmo e meço: qual endpoint, desde quando, p95/p99 (métricas e traces mostram se o tempo está mesmo no banco). Pego a query real (log, trace, pg_stat_statements) e rodo EXPLAIN (ANALYZE, BUFFERS). Procuro seq scan em tabela grande, estimativas de linhas muito erradas (estatísticas desatualizadas), sort ou hash em disco. No código, verifico N+1 do JPA e paginação com OFFSET. Corrijo com índice adequado (composto, na ordem do filtro), reescrita da query ou fetch join; valido de novo com EXPLAIN."
+
+[[pergunta]]
+titulo = "Conte uma decisão de índice, transação ou migração que você tomou no PostgreSQL."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, o plano antes e depois, o bloqueio causado pela mudança, como publicou sem parar. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Existe índice em pedido (email), e mesmo assim a consulta leva 2 segundos. Leia o plano: o que está errado?"
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+EXPLAIN ANALYZE
+SELECT * FROM pedido
+WHERE lower(email) = 'ana@exemplo.com'
+ORDER BY criado_em DESC LIMIT 20;
+
+Limit (actual time=2140.5..2140.6 rows=20 loops=1)
+  -> Sort (actual time=2140.5..2140.5 rows=20 loops=1)
+       Sort Key: criado_em DESC
+       Sort Method: top-N heapsort  Memory: 30kB
+       -> Seq Scan on pedido
+            (rows=25000) (actual time=0.4..2138.9 rows=46 loops=1)
+            Filter: (lower(email) = 'ana@exemplo.com')
+            Rows Removed by Filter: 4999954
+'''
+avalia = "Leitura de plano de execução."
+resposta = "O índice está em email, mas o filtro usa lower(email): o banco não pode usá-lo, lê a tabela inteira e descarta quase 5 milhões de linhas para achar 46. A estimativa de 25.000 contra 46 reais mostra que ele também não tem estatística da expressão. Crie um índice na expressão, já na ordem pedida: CREATE INDEX CONCURRENTLY ON pedido (lower(email), criado_em DESC), e rode ANALYZE. Com ele, somem a leitura completa e a ordenação. Guardar o e-mail já normalizado também resolve."

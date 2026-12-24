@@ -1,0 +1,22 @@
+titulo = "Subir a escada"
+padrao = "Programação dinâmica"
+dificuldade = "fácil"
+posicao = 9
+link = "https://leetcode.com/problems/climbing-stairs/"
+abordagem = "As formas de chegar ao degrau n são a soma das formas de chegar aos dois anteriores."
+complexidade = "O(n) de tempo e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int subirEscada(int degraus) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def subir_escada(degraus: int) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

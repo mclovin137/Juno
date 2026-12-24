@@ -1,0 +1,7 @@
+{"funcao": "subconjuntos", "comparacao": "sem_ordem",
+  "casos": [
+    {"entrada": [[1, 2, 3]], "saida": [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]},
+    {"entrada": [[0]], "saida": [[], [0]]},
+    {"entrada": [[]], "saida": [[]]}
+  ]
+}

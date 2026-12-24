@@ -1,0 +1,16 @@
+item = "loki"
+
+[[pergunta]]
+titulo = "O que é um bom log em produção?"
+avalia = "Prática do dia a dia que separa iniciantes de experientes."
+resposta = "Um log útil é estruturado (JSON), com nível correto, mensagem que diz o que aconteceu e campos pesquisáveis: traceId, id do pedido, operação, duração, resultado. Ele vai para a saída padrão e a plataforma coleta (fator XI dos 12 fatores). O que evitar: dados pessoais e segredos (mascarar CPF, tokens e senhas, por causa da LGPD), logar a mesma exceção em várias camadas, logs de DEBUG ligados em produção sem necessidade e mensagens como “erro” sem contexto. Erros esperados de negócio são WARN ou INFO; ERROR é para o que precisa de atenção."
+
+[[pergunta]]
+titulo = "Uma consulta no Loki demora e o servidor recusa streams novos. Qual a causa provável?"
+avalia = "Cardinalidade de labels."
+resposta = "Labels demais. O Loki indexa só os labels, e cada combinação vira um stream. Usar id de usuário ou de pedido como label cria milhões deles. Deixe como label o que tem poucos valores (serviço, ambiente, nível) e guarde o resto no texto ou em metadados estruturados. Na consulta, reduza primeiro por label e por período, e só depois filtre o texto."
+
+[[pergunta]]
+titulo = "Que mudança você fez nos logs que ajudou a equipe?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o que faltava, formato, correlação com o trace, dado pessoal removido. Se o uso foi só em estudo ou projeto pessoal, diga isso."

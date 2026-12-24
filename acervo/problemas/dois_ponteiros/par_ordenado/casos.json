@@ -1,0 +1,8 @@
+{"funcao": "par_ordenado",
+  "casos": [
+    {"entrada": [[2, 7, 11, 15], 9], "saida": [1, 2]},
+    {"entrada": [[2, 3, 4], 6], "saida": [1, 3]},
+    {"entrada": [[-1, 0], -1], "saida": [1, 2]},
+    {"entrada": [[1, 2, 3, 4, 9], 13], "saida": [4, 5]}
+  ]
+}

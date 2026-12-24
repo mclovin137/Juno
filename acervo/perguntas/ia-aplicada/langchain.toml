@@ -1,0 +1,21 @@
+item = "langchain"
+
+[[pergunta]]
+titulo = "O que o LangChain resolve, e quando você não o usaria?"
+avalia = "Critério para adotar framework."
+resposta = "Ele dá peças prontas para trocar de modelo, montar cadeias, carregar documentos, buscar em bancos vetoriais e chamar ferramentas. O LangGraph cuida de fluxos com estado, laços e aprovação humana. Para uma chamada simples com saída estruturada, o SDK do provedor é mais fácil de depurar. O custo do framework é a abstração a mais e as mudanças entre versões."
+
+[[pergunta]]
+titulo = "Uma cadeia devolve JSON inválido de vez em quando. Como você resolve?"
+avalia = "Saída estruturada e validação."
+resposta = "Use a saída estruturada do provedor, com esquema, em vez de pedir JSON no texto. Valide com Pydantic e, se falhar, repita uma vez com o erro na mensagem. Trate resposta cortada por limite de tokens. Registre a taxa de falha e tenha um caminho de saída: não passe dado inválido adiante."
+
+[[pergunta]]
+titulo = "Que solução sua usou LangChain ou LangGraph, e o que você escreveria sem ele?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, os nós ou etapas, a avaliação, a parte que ficou mais difícil por causa do framework. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Quando você usa LangGraph em vez de uma cadeia simples?"
+avalia = "Reconhecer fluxo com estado."
+resposta = "Quando o fluxo tem estado, desvio ou volta: falta informação, busca de novo; a validação reprovou, corrige; precisa de aprovação, para e continua depois. No grafo, cada nó é uma etapa, as arestas decidem o próximo passo e o estado pode ser salvo (checkpoint) para retomar. Para entrada, prompt e saída em linha reta, uma cadeia ou uma função basta. Ponha limite de passos no ciclo."

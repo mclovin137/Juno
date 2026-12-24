@@ -1,0 +1,12 @@
+{"funcao": "busca_binaria",
+  "casos": [
+    {"entrada": [[-1, 0, 3, 5, 9, 12], 9], "saida": 4},
+    {"entrada": [[-1, 0, 3, 5, 9, 12], 2], "saida": -1},
+    {"entrada": [[], 1], "saida": -1},
+    {"entrada": [[5], 5], "saida": 0},
+    {"entrada": [[1, 3], 3], "saida": 1},
+    {"entrada": [[2, 4], 1], "saida": -1},
+    {"entrada": [[2, 4], 9], "saida": -1},
+    {"entrada": [[1, 2, 3, 4], 4], "saida": 3}
+  ]
+}

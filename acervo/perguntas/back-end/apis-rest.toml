@@ -1,0 +1,31 @@
+item = "apis-rest"
+
+[[pergunta]]
+titulo = "O que torna uma operação idempotente em REST, e por que isso importa?"
+avalia = "Semântica dos métodos HTTP."
+resposta = "Idempotente é a operação que, repetida, deixa o servidor no mesmo estado. GET, PUT e DELETE são por definição; POST não é. Importa porque o cliente pode repetir depois de um timeout sem saber se deu certo. Para POST de criação ou pagamento, aceite uma chave de idempotência, grave-a com o resultado na mesma transação e devolva a mesma resposta na repetição."
+
+[[pergunta]]
+titulo = "Como evoluir o contrato de uma API ou de um evento sem quebrar os consumidores?"
+avalia = "Evolução de sistemas em produção."
+resposta = "A regra é a compatibilidade. Mudanças compatíveis: acrescentar campos opcionais e endpoints novos, aceitar valores novos sem quebrar. Incompatíveis: remover ou renomear campos, mudar tipos, tornar obrigatório o que era opcional. Os consumidores devem ser tolerantes (ignorar campos desconhecidos). Para eventos no Kafka, um schema registry (Avro ou Protobuf) recusa publicar um esquema incompatível. Para APIs, versionar (/v2 ou cabeçalho) só nas mudanças que quebram, mantendo a versão antiga até os consumidores migrarem, e usar testes de contrato guiados pelo consumidor (Pact, Spring Cloud Contract), que avisam no build do produtor que ele vai quebrar alguém."
+
+[[pergunta]]
+titulo = "Descreva uma API que você desenhou e uma decisão que mudaria hoje."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: recursos e códigos de status, erros, versão, autenticação, quem consumia. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "A rota exige login e responde 404 quando o pedido não existe. Qual é a falha grave?"
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@GetMapping("/pedidos/{id}")
+public Pedido buscar(@PathVariable Long id, @AuthenticationPrincipal Usuario usuario) {
+    return repositorio.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+}
+'''
+avalia = "Autorização por recurso, e não só autenticação."
+resposta = "O usuário logado não é usado: trocando o número na URL, qualquer pessoa lê o pedido de outra. É a falha de autorização por objeto (BOLA ou IDOR), a primeira da lista da OWASP para APIs. Busque pelo dono: findByIdAndClienteId(id, usuario.getClienteId()), e responda 404 também quando é de outro, para não confirmar que existe. Id aleatório dificulta, mas não corrige. Segundo problema: devolver a entidade expõe campos internos; use um DTO."

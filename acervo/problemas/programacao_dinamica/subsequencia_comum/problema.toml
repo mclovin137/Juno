@@ -1,0 +1,22 @@
+titulo = "Maior subsequência comum"
+padrao = "Programação dinâmica"
+dificuldade = "médio"
+posicao = 23
+link = "https://leetcode.com/problems/longest-common-subsequence/"
+abordagem = "Letras iguais somam 1 à diagonal; diferentes repetem o melhor entre pular de um lado ou do outro."
+complexidade = "O(n × m) de tempo e O(m) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int subsequenciaComum(String a, String b) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def subsequencia_comum(a: str, b: str) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

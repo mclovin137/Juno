@@ -1,0 +1,14 @@
+titulo = "Dois maiores salários por área"
+padrao = "SQL"
+item = "sql"
+dificuldade = "médio"
+posicao = 26
+link = ""
+abordagem = "DENSE_RANK particionado por área; filtre a posição numa CTE, porque WHERE roda antes da janela."
+complexidade = "Uma ordenação por área: O(n log n) sem índice"
+
+[modelos]
+sql = '''
+-- Uma consulta só. Colunas esperadas: area, nome, salario
+SELECT area, nome, salario FROM pessoa;
+'''

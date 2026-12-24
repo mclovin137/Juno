@@ -1,0 +1,36 @@
+item = "saga"
+
+[[pergunta]]
+titulo = "Qual a diferença entre saga orquestrada e coreografada?"
+avalia = "Critério de escolha entre as duas."
+resposta = "Na orquestrada, um componente comanda os passos e as compensações: o fluxo fica visível num lugar, ao custo de um ponto central. Na coreografada, cada serviço reage a eventos: menos acoplamento direto, mas o fluxo se espalha e fica difícil de seguir. Com muitos passos, desvios ou prazo, prefira orquestração. A saga não tem isolamento: outros veem estados intermediários, então use estados como PENDENTE."
+
+[[pergunta]]
+titulo = "Seu sistema de pagamentos precisa ser atômico entre microsserviços. Como garantir?"
+avalia = "A pergunta clássica de fintech: CAP, saga, outbox, idempotência, conciliação."
+resposta = "Entre serviços não existe transação ACID global, e 2PC trava recursos e não funciona com APIs externas. Então garanto atomicidade dentro de cada serviço com transação local, e entre serviços com SAGA e compensações (estorno). Cada passo grava o evento no outbox na mesma transação, o Kafka entrega com ordem por chave e os consumidores são idempotentes. O resultado é atomicidade eventual: o sistema sempre converge para “tudo feito” ou “tudo desfeito”. Por cima, uma conciliação diária com o gateway e o ledger pega o que escapou. E no timeout ambíguo (“cobrou ou não?”), consulto o status pela chave de idempotência em vez de repetir a cobrança."
+
+[[pergunta]]
+titulo = "Descreva uma transação distribuída em que você trabalhou e o que acontecia quando um passo falhava."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: os passos, a compensação, o que não dava para desfazer, como o time enxergava o andamento. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Desenhe o fechamento de compra de uma loja: estoque, pagamento e entrega."
+forma = "desenho"
+minutos = 20
+meta = 20
+enunciado = '''
+Requisitos: não vender o que não tem, não cobrar duas vezes e avisar o cliente do andamento. O pagamento usa um serviço externo, que às vezes demora ou não responde.
+Volume: 50 pedidos por segundo no pico. Estoque, pagamento e entrega são de times diferentes.
+'''
+avalia = "Consistência entre serviços e o caso em que não se sabe se cobrou."
+resposta = "O pedido nasce PENDENTE, e um orquestrador conduz: reservar estoque com prazo, cobrar, confirmar a reserva, pedir a entrega. Cada passo tem compensação: liberar a reserva, estornar. O estado da saga fica salvo, e cada serviço grava e publica com outbox; os consumidores são idempotentes. Estoque: UPDATE condicional (disponivel >= quantidade), para não vender demais. Pagamento: uma chave de idempotência por tentativa, repetida só nos reenvios; uma nova tentativa, depois de recusa, usa outra. Se não há resposta, o estado é DESCONHECIDO: consulte o provedor pela chave; não cobre de novo nem cancele às cegas. Se a reserva vencer nesse meio-tempo, renove-a até saber; se cobrou e o estoque acabou, estorne. Uma conciliação diária acha o que escapou. A tela acompanha os estados. Cobrar depois de reservar evita estorno por falta de estoque."
+pontos = [
+  "Listei os estados do pedido",
+  "Dei a compensação de cada passo",
+  "Tratei o pagamento sem resposta",
+  "Evitei a venda sem estoque com uma operação atômica",
+  "Incluí a conciliação",
+]
+insistem = ["E se a compensação falhar?", "Por que não uma transação distribuída?", "O que muda se houver um serviço só?"]

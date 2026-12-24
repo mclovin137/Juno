@@ -1,0 +1,8 @@
+{"funcao": "k_mais_frequentes", "comparacao": "sem_ordem",
+  "casos": [
+    {"entrada": [[1, 1, 1, 2, 2, 3], 2], "saida": [1, 2]},
+    {"entrada": [[1], 1], "saida": [1]},
+    {"entrada": [[4, 4, -1, -1, -1, 2], 1], "saida": [-1]},
+    {"entrada": [[5, 6, 7], 3], "saida": [5, 6, 7]}
+  ]
+}

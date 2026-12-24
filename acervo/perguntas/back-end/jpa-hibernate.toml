@@ -1,0 +1,32 @@
+item = "jpa-hibernate"
+
+[[pergunta]]
+titulo = "Como funcionam o JPA e o Hibernate?"
+avalia = "Persistence context e armadilhas."
+resposta = "JPA é a especificação, Hibernate a implementação. O persistence context garante uma instância por id, faz dirty checking (gera UPDATE no flush comparando com o snapshot) e adia escritas. Armadilhas: N+1 (resolva com fetch join ou EntityGraph), LazyInitializationException fora da transação e salvar sem querer ao alterar entidade gerenciada. Em lote, projeções e JDBC em batch."
+
+[[pergunta]]
+titulo = "Uma listagem de 50 pedidos dispara 51 consultas. Como você confirma e corrige?"
+avalia = "Diagnóstico de N+1."
+resposta = "É o N+1: uma consulta para a lista e uma por item ao tocar a associação preguiçosa. Confirme pelo log de SQL ou pelas estatísticas do Hibernate num teste que conta consultas. Corrija com fetch join, @EntityGraph, @BatchSize ou uma projeção com só os campos da tela. Cuidado: fetch join de coleção com paginação faz o Hibernate paginar em memória."
+
+[[pergunta]]
+titulo = "Conte um problema de mapeamento ou de desempenho com JPA que você resolveu."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o sintoma, como mediu, a consulta gerada, a correção e o teste que impede a volta. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "A simulação de desconto está mudando o pedido de verdade no banco. Ache o defeito."
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@Transactional
+public PedidoDto simular(Long id, BigDecimal desconto) {
+    Pedido pedido = repositorio.findById(id).orElseThrow();
+    pedido.setTotal(pedido.getTotal().subtract(desconto));
+    return PedidoDto.de(pedido);
+}
+'''
+avalia = "Entidade gerenciada e dirty checking."
+resposta = "Não há save, mas não precisa: a entidade está gerenciada. No fim da transação, o Hibernate compara com a cópia original, vê o total diferente e faz o UPDATE. Calcule sem alterar a entidade: monte o DTO com o total já descontado. @Transactional(readOnly = true) ajuda como segunda proteção, porque o Spring desliga o flush automático do Hibernate, mas não substitui a correção."

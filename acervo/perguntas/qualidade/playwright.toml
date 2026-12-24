@@ -1,0 +1,16 @@
+item = "playwright"
+
+[[pergunta]]
+titulo = "Como você usa o Playwright nos testes de ponta a ponta?"
+avalia = "Testes de interface do seu currículo."
+resposta = "Uso o Playwright para os fluxos críticos do usuário, como entrar, comprar e acompanhar um pedido, rodando na esteira contra um ambiente de teste com dados controlados. Ele espera os elementos automaticamente, o que reduz testes instáveis; prefiro localizadores pelo papel e texto (getByRole, getByLabel), que quebram menos com mudanças de layout. Também intercepta a rede para simular respostas de APIs e grava trace e vídeo das falhas. Os cuidados: poucos testes de ponta a ponta e muitos de unidade e integração (a pirâmide), dados de teste criados por API e não pela interface, e testes independentes entre si para rodar em paralelo."
+
+[[pergunta]]
+titulo = "Um teste E2E falha uma vez a cada dez. Como você trata?"
+avalia = "Instabilidade com método."
+resposta = "Abra o trace da falha e veja o que a página mostrava. Causas comuns: espera fixa por tempo, localizador frágil, dado compartilhado entre testes, animação ou requisição não esperada. Troque a pausa por uma asserção que espera a condição, crie dados por teste e simule o serviço externo. Repetição automática serve para medir a instabilidade, não para aprovar."
+
+[[pergunta]]
+titulo = "Conte como você decidiu o que virou E2E e o que ficou em testes menores."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: os fluxos críticos, tempo da suíte, defeito encontrado, manutenção. Se o uso foi só em estudo ou projeto pessoal, diga isso."

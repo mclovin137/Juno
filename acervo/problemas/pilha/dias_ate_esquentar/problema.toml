@@ -1,0 +1,22 @@
+titulo = "Dias até esquentar"
+padrao = "Pilha"
+dificuldade = "médio"
+posicao = 16
+link = "https://leetcode.com/problems/daily-temperatures/"
+abordagem = "Empilhe os dias sem resposta; um dia mais quente resolve todos os menores do topo."
+complexidade = "O(n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int[] diasAteEsquentar(int[] temperaturas) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def dias_ate_esquentar(temperaturas: list[int]) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''

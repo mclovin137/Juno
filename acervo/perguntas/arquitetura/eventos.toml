@@ -1,0 +1,36 @@
+item = "eventos"
+
+[[pergunta]]
+titulo = "O que é o padrão outbox e que problema ele resolve?"
+avalia = "Consistência entre banco e mensageria."
+resposta = "O problema é a escrita dupla: gravar no banco e publicar na fila na mesma operação. Se o banco grava e a publicação falha, o evento se perde; se publica e o banco faz rollback, o evento anuncia algo que não aconteceu. Não existe transação comum entre PostgreSQL e Kafka ou RabbitMQ. O outbox grava o evento numa tabela do próprio banco, na mesma transação da mudança de negócio. Um processo separado lê a tabela e publica (por polling ou por CDC, como o Debezium, que lê o log de transações), marcando o que foi enviado. A entrega passa a ser “pelo menos uma vez”, então os consumidores precisam ser idempotentes."
+
+[[pergunta]]
+titulo = "Como você trata mensagens duplicadas?"
+avalia = "Entender que exatamente uma vez na entrega não existe; existe no efeito."
+resposta = "Assumo que duplicatas vão acontecer: retry do produtor, redelivery depois de um ack perdido, rebalanceamento no Kafka. A solução é tornar o efeito idempotente: Cada mensagem tem um ID único; o consumidor grava os IDs processados numa tabela (inbox) na mesma transação do efeito, com chave primária única. Ou a própria operação é idempotente por natureza: UPDATE status = 'ENTREGUE' WHERE id = ? pode rodar duas vezes. Em chamadas externas (gateway, ERP), envio o mesmo ID como chave de idempotência."
+
+[[pergunta]]
+titulo = "Conte um caso em que você trocou uma chamada síncrona por evento."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o acoplamento que existia, a consistência eventual, o que o usuário via no intervalo. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Desenhe um sistema que envia notificações por e-mail, SMS e push."
+forma = "desenho"
+minutos = 20
+meta = 20
+enunciado = '''
+Requisitos: vários sistemas pedem notificações; o usuário escolhe o que quer receber e por onde. Senha de uso único tem prioridade sobre marketing.
+Volume: 10 milhões por dia. Os provedores externos caem e limitam a quantidade por segundo. Ninguém pode receber a mesma mensagem duas vezes.
+'''
+avalia = "Filas, prioridade, falha de terceiros e duplicidade."
+resposta = "Conta: 10 milhões por dia dão cerca de 115 por segundo, com picos bem maiores em campanha. Entrada: uma API grava o pedido com chave de idempotência e devolve logo. Um serviço aplica preferências e modelo de texto e publica em filas separadas por canal e por prioridade, para a campanha não atrasar a senha. Trabalhadores por canal respeitam o limite do provedor, com nova tentativa espaçada, circuit breaker e provedor reserva. Duplicidade: registro de envio com chave única antes de chamar o provedor. Se a resposta se perde, consulte pela chave do provedor; entrega exatamente uma vez não existe, então escolha o lado do erro para cada tipo. Observe atraso por fila e taxa de falha por provedor."
+pontos = [
+  "Separei filas por prioridade",
+  "Tratei queda e limite do provedor",
+  "Expliquei como evito duplicar",
+  "Disse onde entram as preferências do usuário",
+  "Citei as métricas que eu olharia",
+]
+insistem = ["O provedor aceitou, mas a resposta se perdeu. E agora?", "Como cancelar uma campanha já em andamento?"]

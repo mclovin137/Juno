@@ -1,0 +1,31 @@
+item = "angular"
+
+[[pergunta]]
+titulo = "Como funciona a detecção de mudanças no Angular?"
+avalia = "O assunto de Angular mais cobrado em entrevistas para pleno e sênior."
+resposta = "No modelo clássico, padrão até o Angular 20, o Zone.js intercepta APIs assíncronas do navegador (eventos, setTimeout, requisições). Quando uma delas termina, o Angular percorre a árvore de componentes de cima para baixo e reavalia as expressões dos templates, atualizando só os nós do DOM cujo valor mudou. Com OnPush, um componente só é verificado quando um @Input recebe uma referência nova, quando um evento acontece nele, quando o async pipe emite, ou quando se chama markForCheck(). Por isso OnPush exige dados imutáveis: alterar um item de um array sem criar um array novo não atualiza a tela. A partir do Angular 21, projetos novos vêm sem Zone.js (zoneless): quem avisa que algo mudou são os signals, os eventos do template, o async pipe e o markForCheck(). Com signals, só os componentes que leem o sinal alterado são verificados."
+
+[[pergunta]]
+titulo = "Qual a diferença entre Observable e Promise, e entre switchMap, mergeMap, concatMap e exhaustMap?"
+avalia = "RxJS na prática, especialmente em buscas e envios."
+resposta = "Uma Promise resolve um único valor e começa na hora; um Observable é preguiçoso (só executa quando alguém se inscreve), pode emitir vários valores e pode ser cancelado. O HttpClient devolve Observables. switchMap: cancela a requisição anterior quando chega um valor novo. Ideal para busca enquanto o usuário digita, junto com debounceTime e distinctUntilChanged. mergeMap: roda todas em paralelo; a ordem das respostas pode variar. concatMap: enfileira, uma depois da outra, preservando a ordem; bom para gravações sequenciais. exhaustMap: ignora valores novos enquanto a anterior não termina; ideal para o botão Salvar, evitando envio duplo."
+
+[[pergunta]]
+titulo = "Descreva uma tela em Angular que você construiu e um problema que resolveu nela."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: estado, chamadas à API, formulários, desempenho ou acessibilidade, testes. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Como você faz uma chamada de API no Angular, com token e tratamento de erro?"
+avalia = "Organização das responsabilidades."
+resposta = "Um serviço injetável usa o HttpClient e devolve um Observable tipado. O componente consome com o async pipe ou com toSignal, que cancelam a inscrição sozinhos. O que vale para todas as chamadas fica em interceptors: incluir o token só para a sua API, tratar 401, registrar erro. O componente mostra carregando, erro e vazio. O tipo do TypeScript não valida a resposta: confira o que for crítico."
+
+[[pergunta]]
+titulo = "Uma tela em Angular está lenta. O que você faz?"
+avalia = "Medir antes de mexer."
+resposta = "Meça com o Angular DevTools e a aba Performance: é detecção de mudanças, DOM demais ou a API? Depois: OnPush ou signals para verificar menos componentes; track no @for para não recriar linhas; pipe puro ou computed no lugar de método no template; rolagem virtual ou paginação em lista longa; carregamento sob demanda de rotas e @defer. Muitas chamadas em sequência se resolvem na API ou em paralelo."
+
+[[pergunta]]
+titulo = "Quais ganchos do ciclo de vida de um componente Angular você usa, e para quê?"
+avalia = "Uso certo, e não a lista completa."
+resposta = "ngOnInit para iniciar o que depende dos inputs, como buscar dados; ngOnChanges para reagir à troca de um @Input (com signals, um computed ou effect costuma bastar); ngAfterViewInit para acessar elementos do template; ngOnDestroy para liberar recursos. O construtor fica só para injeção. Para cancelar inscrição, takeUntilDestroyed ou async pipe dispensam o ngOnDestroy."

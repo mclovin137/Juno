@@ -1,0 +1,16 @@
+item = "kubernetes"
+
+[[pergunta]]
+titulo = "Como funcionam liveness, readiness e o autoscaling (HPA) no Kubernetes?"
+avalia = "Operação de aplicações Java no Kubernetes."
+resposta = "A readiness probe diz se o pod pode receber tráfego: falhando, ele sai do balanceamento sem ser reiniciado (útil durante o aquecimento ou se o banco caiu). A liveness probe diz se o processo travou: falhando, o container é reiniciado; nunca deve depender de serviços externos, senão a queda do banco reinicia todos os pods em cascata. A startup probe protege aplicações que demoram para iniciar. O HPA ajusta o número de réplicas por métricas (CPU, memória ou métricas próprias, como tamanho de fila). Ele só funciona com requests de CPU bem definidos, e não resolve gargalo no banco: mais réplicas abrem mais conexões."
+
+[[pergunta]]
+titulo = "Um pod está em CrashLoopBackOff. Qual é a sequência de investigação?"
+avalia = "Diagnóstico com método."
+resposta = "kubectl describe mostra eventos, código de saída e falha de probe. kubectl logs --previous mostra a saída da instância que caiu. Com isso, separe: configuração ou segredo ausente, OOMKilled (137), dependência fora, liveness agressiva antes do fim da partida, ou erro no comando. Se foi a última versão, faça rollout undo e investigue depois."
+
+[[pergunta]]
+titulo = "Conte uma publicação ou um problema em Kubernetes de que você participou."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: seu papel, recursos e probes, como percebeu, como voltou atrás. Se o uso foi só em estudo ou projeto pessoal, diga isso."

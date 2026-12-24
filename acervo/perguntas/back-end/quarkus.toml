@@ -1,0 +1,32 @@
+item = "quarkus"
+
+[[pergunta]]
+titulo = "Por que o Quarkus inicia mais rápido que uma aplicação Spring Boot tradicional?"
+avalia = "Processamento em build e consequências."
+resposta = "O Quarkus faz no build o que outros frameworks fazem na partida: lê anotações, resolve a injeção e gera bytecode, com menos reflexão e menos memória. Também gera executável nativo com GraalVM, que inicia em milissegundos. O preço: algumas configurações ficam fixas no build, a reflexão precisa ser declarada no nativo e a compilação nativa é lenta. O Spring também tem AOT e nativo; meça antes de escolher por isso."
+
+[[pergunta]]
+titulo = "Um endpoint reativo do Quarkus trava sob carga depois que alguém incluiu uma consulta JDBC. O que aconteceu?"
+avalia = "Diferença entre event loop e worker."
+resposta = "Endpoint que devolve Uni ou Multi roda por padrão na thread de I/O (event loop). O JDBC bloqueia essa thread, e poucas delas atendem todas as conexões. Marque com @Blocking, use @RunOnVirtualThread se o driver permitir, ou um cliente reativo. O aviso “thread blocked” no log confirma a causa."
+
+[[pergunta]]
+titulo = "Por que o Quarkus foi escolhido num projeto seu, e o que ele custou?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a alternativa, o critério, o ganho observado, a dificuldade com extensões ou com o time. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "O pedido é criado, mas a auditoria nunca é gravada, e não há erro no log. Ache o defeito."
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@POST
+public Uni<Response> criar(NovoPedido novo) {
+    auditoria.registrar(novo);              // devolve Uni<Void>
+    return pedidos.salvar(novo)             // devolve Uni<Pedido>
+        .map(p -> Response.status(201).entity(p).build());
+}
+'''
+avalia = "Programação reativa: nada acontece sem inscrição."
+resposta = "Um Uni é preguiçoso: só executa quando alguém se inscreve. O framework se inscreve no Uni devolvido pelo método, mas o da auditoria foi descartado, então nunca roda. Encadeie: pedidos.salvar(novo).call(p -> auditoria.registrar(novo)).map(...). Com call, a resposta espera a auditoria e falha junto com ela; mas o pedido pode já estar gravado, e repetir o envio o duplicaria. Se a auditoria não pode se perder, grave os dois na mesma transação ou use outbox."

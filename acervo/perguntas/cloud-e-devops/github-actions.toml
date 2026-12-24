@@ -1,0 +1,16 @@
+item = "github-actions"
+
+[[pergunta]]
+titulo = "Como você protege segredos e a cadeia de suprimentos num workflow?"
+avalia = "Segurança de CI."
+resposta = "Permissões mínimas do GITHUB_TOKEN, ações fixadas pelo SHA do commit e segredos por ambiente com aprovação. Para a nuvem, OIDC com credencial curta em vez de chave fixa. Cuidado com pull_request_target, que roda com segredos e pode executar código de fork, e com dados do PR interpolados direto no script: passe por variável de ambiente."
+
+[[pergunta]]
+titulo = "A esteira leva 25 minutos. Como você reduz?"
+avalia = "Medir e priorizar."
+resposta = "Olhe o tempo por job e passo. Depois: cache de dependências pela chave do lockfile, jobs em paralelo, testes divididos em partes, camadas do Docker em cache e cancelamento da execução anterior do mesmo PR. Rode o rápido primeiro e deixe o pesado para a promoção. Teste instável é corrigido, não repetido até passar."
+
+[[pergunta]]
+titulo = "Descreva uma esteira que você criou e o que ela impediu de chegar à produção."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: as etapas, o que bloqueia, tempo antes e depois, como se volta atrás. Se o uso foi só em estudo ou projeto pessoal, diga isso."

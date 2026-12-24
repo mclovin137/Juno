@@ -1,0 +1,48 @@
+item = "spring-boot"
+
+[[pergunta]]
+titulo = "Como funciona a injeção de dependências no Spring?"
+avalia = "IoC por baixo."
+resposta = "A classe declara dependências no construtor e o container monta o grafo: varre classes, cria BeanDefinitions, resolve por tipo (desempate por @Qualifier, @Primary ou nome), instancia em ordem e aplica BeanPostProcessors, que criam os proxies de @Transactional. Construtor em vez de campo: dependência explícita, imutável e testável sem Spring."
+
+[[pergunta]]
+titulo = "Um método com @Transactional não abre transação quando é chamado por outro método da mesma classe. Por quê?"
+avalia = "Como funcionam os proxies do Spring."
+resposta = "O Spring coloca um proxy em volta do bean, e é o proxy que abre a transação. A chamada interna usa this e não passa por ele. Mova o método para outro bean ou use TransactionTemplate. Outros casos: método privado, e exceção verificada, que por padrão não causa rollback sem rollbackFor."
+
+[[pergunta]]
+titulo = "Descreva um serviço Spring Boot que você construiu ou manteve, do pedido até o banco."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: responsabilidade do serviço, camadas, configuração por ambiente, testes, um problema em produção. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Qual o caminho de uma requisição no Spring MVC, da chegada até a resposta?"
+avalia = "Conhecer o que o framework faz por você."
+resposta = "A requisição chega ao servidor embutido (Tomcat, por padrão) e passa pelos filtros, como os do Spring Security. O DispatcherServlet pergunta ao HandlerMapping qual método atende aquela URL e verbo, e o HandlerAdapter o chama, depois de converter parâmetros e corpo com os HttpMessageConverters (Jackson). Interceptors rodam antes e depois. O controller chama o serviço, que chama o repositório. Na volta, o objeto vira JSON. Exceção vai para o @RestControllerAdvice."
+
+[[pergunta]]
+titulo = "Como uma conexão de rede chega até o seu controller, passando pelo sistema operacional e pelo Tomcat?"
+avalia = "Camadas abaixo do framework."
+resposta = "O Tomcat é uma aplicação Java que abre um socket numa porta. O kernel cuida do TCP: completa a conexão e guarda os dados recebidos. O conector NIO do Tomcat usa um seletor, que no Linux se apoia no epoll, para saber quais conexões têm dados sem prender uma thread em cada uma. Quando há uma requisição, ela vai para uma thread do pool (ou virtual, se configurado), que executa filtros e controller. Se o pool lota, as conexões esperam na fila (accept-count)."
+
+[[pergunta]]
+titulo = "Com um usuário o total sai certo; com vários ao mesmo tempo, sai errado. Ache o defeito."
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@Service
+public class CalculoDePedido {
+    private BigDecimal total = BigDecimal.ZERO;
+
+    public BigDecimal calcular(List<Item> itens) {
+        total = BigDecimal.ZERO;
+        for (Item item : itens) {
+            total = total.add(item.subtotal());
+        }
+        return total;
+    }
+}
+'''
+avalia = "Escopo de bean e estado compartilhado."
+resposta = "O bean é único (singleton), e o total é um campo dele. Duas requisições simultâneas somam no mesmo campo: uma zera ou acrescenta no meio da conta da outra. Troque o campo por uma variável local, que fica na stack de cada thread. Sincronizar o método acertaria o total, mas poria todas as requisições em fila à toa. Regra geral: bean singleton só guarda dependências e configuração, nunca dado da requisição."

@@ -1,0 +1,16 @@
+item = "claude-code"
+
+[[pergunta]]
+titulo = "Para que servem o CLAUDE.md, as skills, os hooks e os subagentes?"
+avalia = "Configuração do ambiente de trabalho com IA."
+resposta = "O CLAUDE.md traz as regras do projeto e entra em toda sessão, então deve ser curto. Skills são instruções carregadas só quando o assunto aparece. Hooks são comandos que rodam em eventos, como antes de uma ferramenta, e servem para o que não pode depender do modelo. Subagentes trabalham em contexto separado e devolvem só a conclusão. MCP liga ferramentas externas."
+
+[[pergunta]]
+titulo = "Como você revisa código gerado por IA antes do merge?"
+avalia = "Responsabilidade sobre o resultado."
+resposta = "Do mesmo jeito que o de uma pessoa, com mais atenção a API que não existe, teste que só repete a implementação e mudança fora do pedido. Peça partes pequenas, leia o diff inteiro e rode os testes e a análise estática. Confira segurança em entrada, autorização e segredos. Quem abre o PR responde por ele e precisa saber explicar cada linha."
+
+[[pergunta]]
+titulo = "Que parte do seu trabalho mudou com o Claude Code, e o que você não delega?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: um caso concreto, o ganho observado, um erro que você pegou, o limite que definiu. Se o uso foi só em estudo ou projeto pessoal, diga isso."

@@ -1,0 +1,22 @@
+titulo = "Maior recipiente"
+padrao = "Dois ponteiros"
+dificuldade = "médio"
+posicao = 14
+link = "https://leetcode.com/problems/container-with-most-water/"
+abordagem = "Comece pelas pontas e mova sempre a parede mais baixa, que é quem limita o volume."
+complexidade = "O(n) de tempo e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int maiorRecipiente(int[] alturas) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def maior_recipiente(alturas: list[int]) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

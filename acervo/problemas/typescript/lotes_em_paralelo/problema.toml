@@ -1,0 +1,18 @@
+titulo = "Limite de tarefas em paralelo"
+padrao = "TypeScript"
+item = "typescript"
+dificuldade = "médio"
+posicao = 28
+link = ""
+abordagem = "Crie um número fixo de trabalhadores que puxam a próxima tarefa de um índice comum."
+complexidade = "O(n) tarefas, com no máximo o limite ao mesmo tempo"
+
+[modelos]
+typescript = '''
+const esperar = (ms: number) => new Promise((fim) => setTimeout(fim, ms));
+
+// Devolve [resultados, índices na ordem em que terminaram].
+export async function lotesEmParalelo(tempos: number[], limite: number): Promise<[number[], number[]]> {
+  throw new Error("escreva aqui");
+}
+'''

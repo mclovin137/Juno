@@ -1,0 +1,6 @@
+item = "php"
+
+[[pergunta]]
+titulo = "Como o modelo de execução do PHP difere do Java num servidor web, e o que isso muda no código?"
+avalia = "Comparar modelos, e não linguagens."
+resposta = "No modelo clássico (PHP-FPM), cada requisição começa do zero num processo do pool, e a memória é descartada no fim. Não há estado compartilhado entre requisições, o que evita muitos erros de concorrência, mas cache e sessão ficam fora, no Redis, por exemplo, e cada requisição paga a inicialização, que o OPcache reduz. No Java, a aplicação fica viva: aproveita pool de conexões, cache em memória e JIT, e em troca você cuida de concorrência e vazamento. Laravel Octane aproxima o PHP desse modelo, com os mesmos cuidados."

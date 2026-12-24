@@ -1,0 +1,56 @@
+item = "java"
+
+[[pergunta]]
+titulo = "Qual o contrato entre equals e hashCode, e o que acontece se ele for quebrado?"
+avalia = "Fundamento de Java que causa bugs reais."
+resposta = "Se dois objetos são iguais por equals, eles precisam ter o mesmo hashCode. O contrário não é obrigatório (colisões são permitidas). Se o contrato for quebrado, coleções baseadas em hash se comportam mal: um HashSet aceita “duplicados” e um HashMap.get não encontra uma chave que está lá, porque procura no balde errado. Outro erro clássico é usar como chave um objeto mutável e alterar um campo que entra no hash depois de inserido: o objeto fica “perdido” no mapa. Em entidades JPA, basear o equals num id gerado pelo banco causa problemas antes de persistir; use uma chave de negócio ou um id gerado na aplicação."
+
+[[pergunta]]
+titulo = "Uma aplicação Java no Kubernetes está sendo morta com OOMKilled. Como você investiga?"
+avalia = "Conhecimento de JVM em container e método."
+resposta = "Primeiro distingo os dois cenários. Se é OOMKilled do Kubernetes, o processo passou do limite do container; se é OutOfMemoryError, o heap encheu. OOMKilled: a memória do processo é heap + metaspace + pilhas das threads + code cache + buffers diretos. Verifico se o heap foi dimensionado para o container (-XX:MaxRAMPercentage, 70% a 75% costuma ser seguro), o número de threads e o uso de memória direta (Netty, NIO). jcmd <pid> VM.native_memory com NMT ligado mostra a divisão. OutOfMemoryError: habilito -XX:+HeapDumpOnOutOfMemoryError, abro o dump no Eclipse MAT e olho o dominator tree. Os culpados mais comuns são caches sem limite, coleções estáticas e carregar resultados inteiros do banco em memória. Em paralelo, olho as métricas de heap e GC no Grafana para ver se é vazamento (cresce sempre) ou pico (carga)."
+
+[[pergunta]]
+titulo = "Conte um problema que você resolveu com um recurso específico do Java, e por que ele era a escolha certa."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o recurso (stream, record, thread, coleção), a alternativa descartada, o efeito medido. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "O que fica na stack, o que fica no heap, e como o coletor de lixo age?"
+avalia = "Modelo de memória da JVM explicado com clareza."
+resposta = "Cada thread tem a sua stack, com as chamadas de método, as variáveis locais e as referências; ela é liberada quando o método termina. O heap é compartilhado e guarda os objetos, inclusive os campos primitivos deles. O coletor aposta que a maioria morre cedo: limpa a geração jovem com frequência e promove quem sobrevive para a antiga. O G1 é o padrão na maioria dos servidores, e o ZGC serve para pausas muito baixas. O JIT ainda pode evitar a alocação de um objeto que não sai do método (escape analysis)."
+
+[[pergunta]]
+titulo = "Por que comparar com == funciona para alguns textos e números e falha para outros?"
+avalia = "Referência e conteúdo, com as pegadinhas de cache."
+resposta = "Em primitivos, == compara o valor. Em objetos, compara a referência: se as duas variáveis apontam para o mesmo objeto. Literais String iguais apontam para o mesmo objeto do pool, então == pode dar true; com new String, dá false. Integer guarda em cache os valores de -128 a 127, então 100 == 100 dá true e 1000 == 1000 dá false quando são objetos Integer. Para conteúdo, use equals ou Objects.equals, que aceita null."
+
+[[pergunta]]
+titulo = "Como o HashMap funciona por dentro?"
+avalia = "Colisão, redimensionamento e complexidade."
+resposta = "É um vetor de baldes. O hash da chave define o balde, e o equals decide se é a mesma chave ou uma colisão. As colisões ficam numa lista; com 8 ou mais elementos no balde e pelo menos 64 posições no vetor, a lista vira árvore rubro-negra, e a busca passa de O(n) para O(log n). Ao passar de 75% da capacidade, o vetor dobra e os elementos são redistribuídos. Se o volume é conhecido, defina a capacidade inicial. A chave deve ser imutável."
+
+[[pergunta]]
+titulo = "ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet ou ArrayDeque: como você escolhe?"
+avalia = "Escolha pela operação mais comum."
+resposta = "ArrayList é o padrão para listas: acesso por índice em O(1) e boa localidade no cache. LinkedList raramente compensa. Para conjunto, HashSet é O(1) sem ordem, LinkedHashSet mantém a ordem de inserção e TreeSet mantém ordenado, em O(log n). Para fila e pilha, ArrayDeque, em vez de Stack e LinkedList. Com várias threads, ConcurrentHashMap ou BlockingQueue, conforme o caso."
+
+[[pergunta]]
+titulo = "Quando usar threads virtuais em vez de um pool tradicional?"
+avalia = "Entender o tipo de carga."
+resposta = "As threads virtuais, estáveis desde o Java 21, são gerenciadas pela JVM e custam pouco: dá para ter uma por tarefa. Ajudam em carga de espera, como HTTP e banco, com código bloqueante simples. Não aceleram cálculo. O limite passa a ser o recurso de fora: o pool de conexões continua pequeno, então use um semáforo ou o próprio pool. No Java 21, synchronized com bloqueio dentro prende a thread da plataforma; isso foi resolvido no Java 24."
+
+[[pergunta]]
+titulo = "Qual a diferença entre sobrecarga (overload) e sobrescrita (override)?"
+avalia = "Base de orientação a objetos."
+resposta = "Sobrecarga é ter métodos com o mesmo nome e parâmetros diferentes; o compilador escolhe qual chamar. Sobrescrita é a subclasse redefinir um método herdado com a mesma assinatura; a escolha acontece em execução, pelo tipo real do objeto, e isso é polimorfismo. Use @Override para o compilador avisar se a assinatura não bater. Mudar só o tipo de retorno não é sobrecarga e não compila."
+
+[[pergunta]]
+titulo = "Classe abstrata ou interface: como você decide?"
+avalia = "Contrato e reaproveitamento de estado."
+resposta = "A interface define um contrato, e uma classe pode implementar várias. Ela pode ter métodos default, mas não estado de instância. A classe abstrata pode ter campos, construtor e métodos prontos, e só dá para estender uma. Comece pela interface; use a classe abstrata quando as filhas dividem estado e parte do algoritmo, como no Template Method. Interfaces seladas (sealed) servem quando o conjunto de tipos é fechado."
+
+[[pergunta]]
+titulo = "Herança ou composição: qual você prefere, e por quê?"
+avalia = "Acoplamento e evolução do código."
+resposta = "Composição, na maioria dos casos. A herança prende a filha aos detalhes da mãe: uma mudança em cima quebra quem está embaixo. Com composição, a classe recebe a dependência por interface e dá para trocar a implementação e testar. A herança fica para uma relação “é um” estável, em que a filha pode substituir a mãe sem surpresa (Liskov)."

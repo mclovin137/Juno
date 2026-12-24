@@ -1,0 +1,22 @@
+titulo = "Os k mais frequentes"
+padrao = "Heap"
+dificuldade = "médio"
+posicao = 8
+link = "https://leetcode.com/problems/top-k-frequent-elements/"
+abordagem = "Conte as ocorrências e mantenha um heap mínimo com k valores."
+complexidade = "O(n log k) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    List<Integer> kMaisFrequentes(int[] numeros, int k) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def k_mais_frequentes(numeros: list[int], k: int) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''

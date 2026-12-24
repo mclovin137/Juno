@@ -1,0 +1,16 @@
+item = "fine-tuning"
+
+[[pergunta]]
+titulo = "Quando fazer fine-tuning em vez de RAG ou de melhorar o prompt?"
+avalia = "Escolha de técnica."
+resposta = "Comece pelo prompt com exemplos. Use RAG quando falta conhecimento que muda ou precisa de fonte. Fine-tuning serve para comportamento: formato, estilo, classificação específica, ou para um modelo menor imitar um maior e baratear. Ele não é um bom jeito de ensinar fatos e exige dados limpos, avaliação e novo treino quando o modelo base muda."
+
+[[pergunta]]
+titulo = "O que LoRA e QLoRA mudam no treino?"
+avalia = "Entender o custo do ajuste."
+resposta = "LoRA congela os pesos originais e treina matrizes pequenas somadas a algumas camadas, o que reduz muito a memória e gera um adaptador leve. QLoRA faz o mesmo com o modelo base quantizado em 4 bits, e cabe em uma placa menor. Observe a perda na validação para detectar sobreajuste e compare com o modelo base no mesmo conjunto de avaliação."
+
+[[pergunta]]
+titulo = "Que experimento de ajuste você fez, e o que ele ensinou?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o modelo, os dados, a comparação com o prompt, o resultado, mesmo que negativo. Se o uso foi só em estudo ou projeto pessoal, diga isso."

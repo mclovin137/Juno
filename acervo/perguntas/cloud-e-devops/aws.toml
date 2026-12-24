@@ -1,0 +1,16 @@
+item = "aws"
+
+[[pergunta]]
+titulo = "Qual a diferença entre SQS, SNS e EventBridge?"
+avalia = "Escolha entre serviços parecidos."
+resposta = "SQS é fila: cada mensagem é processada por um consumidor do grupo, com retenção e DLQ. SNS distribui a mesma mensagem para vários assinantes. EventBridge roteia eventos por regras de conteúdo, com integrações prontas e latência um pouco maior. O padrão comum é SNS para várias SQS: cada consumidor tem a própria fila e falha sozinho."
+
+[[pergunta]]
+titulo = "Uma aplicação na AWS precisa ler um bucket S3. Como você dá o acesso?"
+avalia = "IAM sem chave fixa."
+resposta = "Com um papel IAM ligado à carga (perfil da instância, papel da task no ECS ou identidade do pod no EKS), nunca com chave de acesso no código. A política libera só as ações necessárias naquele bucket e prefixo. Mantenha o bloqueio de acesso público e confira KMS e política do bucket se der acesso negado. O CloudTrail mostra quem acessou."
+
+[[pergunta]]
+titulo = "Que serviços da AWS você usou e que problema cada um resolveu?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o serviço, a alternativa, custo, permissão e um incidente ou limite encontrado. Se o uso foi só em estudo ou projeto pessoal, diga isso."

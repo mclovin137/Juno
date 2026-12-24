@@ -1,0 +1,8 @@
+{"funcao": "produto_dos_outros",
+  "casos": [
+    {"entrada": [[1, 2, 3, 4]], "saida": [24, 12, 8, 6]},
+    {"entrada": [[-1, 1, 0, -3, 3]], "saida": [0, 0, 9, 0, 0]},
+    {"entrada": [[2, 5]], "saida": [5, 2]},
+    {"entrada": [[0, 0]], "saida": [0, 0]}
+  ]
+}

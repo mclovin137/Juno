@@ -1,0 +1,4 @@
+/static/*
+  X-Content-Type-Options: nosniff
+/static/executor.js
+  Content-Security-Policy: default-src 'none'; connect-src https://cdn.jsdelivr.net; script-src https://cdn.jsdelivr.net 'wasm-unsafe-eval'

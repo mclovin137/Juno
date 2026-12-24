@@ -1,0 +1,22 @@
+titulo = "Todos os subconjuntos"
+padrao = "Retrocesso"
+dificuldade = "médio"
+posicao = 10
+link = "https://leetcode.com/problems/subsets/"
+abordagem = "Para cada elemento, siga com ele e sem ele, desfazendo a escolha na volta."
+complexidade = "O(n · 2ⁿ) de tempo e O(n) de pilha"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    List<List<Integer>> subconjuntos(int[] numeros) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def subconjuntos(numeros: list[int]) -> list[list[int]]:
+    raise NotImplementedError("escreva aqui")
+'''

@@ -1,0 +1,16 @@
+item = "oracle"
+
+[[pergunta]]
+titulo = "O que são variáveis de ligação (bind) e por que o Oracle depende tanto delas?"
+avalia = "Custo de parse e segurança."
+resposta = "Com bind, o texto do SQL é o mesmo para valores diferentes, e o Oracle reaproveita o cursor e o plano. Com valores concatenados, cada texto novo exige hard parse, que gasta CPU e disputa a shared pool. Além disso, bind evita injeção de SQL. Em dados muito concentrados, um plano único pode ser ruim, e o adaptive cursor sharing tenta corrigir isso."
+
+[[pergunta]]
+titulo = "Uma procedure que processa linha a linha leva horas. O que você tenta primeiro?"
+avalia = "PL/SQL em conjunto."
+resposta = "Primeiro, trocar o laço por uma instrução SQL única (INSERT SELECT, MERGE, UPDATE), porque cada volta alterna entre os motores PL/SQL e SQL. Se precisar do laço, use BULK COLLECT com LIMIT e FORALL. Confira o plano com DBMS_XPLAN e as esperas da sessão. Evite COMMIT a cada linha: custa caro e pode deixar o processo pela metade."
+
+[[pergunta]]
+titulo = "Onde você colocou regra no Oracle e onde preferiu a aplicação? Por quê?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o volume, quem mantinha, como era testado, versionamento do PL/SQL. Se o uso foi só em estudo ou projeto pessoal, diga isso."

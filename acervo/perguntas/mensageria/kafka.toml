@@ -1,0 +1,21 @@
+item = "kafka"
+
+[[pergunta]]
+titulo = "Como o Kafka garante ordem e como ele escala o consumo?"
+avalia = "Partições, chave e grupos."
+resposta = "A ordem vale só dentro da partição. Mensagens com a mesma chave vão para a mesma partição, então a chave define o que precisa ficar em ordem. Cada partição é lida por um único consumidor do grupo, então o número de partições é o teto de paralelismo. Os share groups, do Kafka 4, permitem vários consumidores por partição, mas sem garantia de ordem. Aumentar partições muda o destino das chaves e quebra a ordem na transição."
+
+[[pergunta]]
+titulo = "O atraso (lag) de um grupo cresce sem parar e há rebalanceamentos constantes. Como você investiga?"
+avalia = "Operação de consumidores."
+resposta = "Veja se o lag cresce em todas as partições (falta capacidade) ou em uma (chave concentrada ou mensagem que falha sempre). Rebalanceamento constante costuma ser processamento mais longo que max.poll.interval.ms: o consumidor é expulso, e a mensagem volta. Reduza max.poll.records, acelere o processamento ou aumente o intervalo. Depois avalie partições e consumidores. Idempotência é necessária, porque haverá repetição."
+
+[[pergunta]]
+titulo = "Onde você usou Kafka e por que não uma fila comum?"
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o evento, a chave escolhida, retenção ou releitura, tratamento de falha, volume em termos relativos. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Kafka ou RabbitMQ: como você escolhe?"
+avalia = "Critério pelo problema, e não pela moda."
+resposta = "RabbitMQ é um broker de filas: bom para distribuir tarefas, com roteamento flexível, prioridade e confirmação por mensagem, que sai da fila depois de consumida. Kafka é um log de eventos: guarda o histórico, permite reler, mantém ordem por partição e atende vários grupos independentes. Escolha RabbitMQ para trabalho a executar; Kafka para eventos que outros vão ler, auditoria e fluxo alto. Leve em conta quem vai operar."

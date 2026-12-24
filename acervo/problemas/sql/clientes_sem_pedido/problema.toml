@@ -1,0 +1,14 @@
+titulo = "Clientes sem pedido"
+padrao = "SQL"
+item = "sql"
+dificuldade = "fácil"
+posicao = 25
+link = ""
+abordagem = "Anti-junção: NOT EXISTS ou LEFT JOIN com IS NULL. NOT IN falha se a subconsulta devolver NULL."
+complexidade = "Uma busca por cliente com índice em pedido (cliente_id)"
+
+[modelos]
+sql = '''
+-- Uma consulta só. Colunas esperadas: nome
+SELECT nome FROM cliente;
+'''

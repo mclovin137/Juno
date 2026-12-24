@@ -1,0 +1,16 @@
+item = "tdd"
+
+[[pergunta]]
+titulo = "Como você aplica TDD no dia a dia?"
+avalia = "Se é prática real ou palavra no currículo."
+resposta = "Uso o ciclo vermelho, verde, refatorar principalmente em regras de negócio: cálculos, validações, limites. Escrevo o teste com um exemplo concreto, faço passar com o mínimo e refatoro com os testes verdes. O ganho principal é o design: a classe nasce testável, com dependências explícitas. Não forço TDD em código de cola, como um controller fino ou mapeamento, onde um teste de integração cobre melhor. Em legado, começo com um teste de caracterização antes de alterar."
+
+[[pergunta]]
+titulo = "Você vai corrigir um defeito num sistema sem testes. Como o TDD entra?"
+avalia = "Aplicação em legado."
+resposta = "Reproduza o defeito num teste que falha pelo motivo certo. Se o código não deixa testar, abra a menor costura possível: extrair um método ou receber a dependência por parâmetro. Antes de mexer, registre o comportamento atual com testes de caracterização. Corrija com o mínimo, veja tudo passar e só então refatore. O teste fica para o defeito não voltar."
+
+[[pergunta]]
+titulo = "Conte um caso em que o teste escrito antes mudou o desenho do código."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a regra, o primeiro teste, o que mudou no desenho, um caso em que TDD não ajudou. Se o uso foi só em estudo ou projeto pessoal, diga isso."

@@ -1,0 +1,16 @@
+item = "jaeger"
+
+[[pergunta]]
+titulo = "O que é um span e o que você procura ao abrir um trace?"
+avalia = "Leitura de trace."
+resposta = "Span é uma operação com início, duração, atributos e um pai. No trace, procure o caminho crítico: o span que ocupa o tempo total. Muitos spans curtos e iguais em sequência indicam N+1. Um vazio entre spans indica espera ou código sem instrumentação. Spans em série que não dependem um do outro podem ir em paralelo."
+
+[[pergunta]]
+titulo = "O endpoint responde em 2 s, e a soma dos spans filhos dá 300 ms. Onde está o resto?"
+avalia = "Raciocínio sobre tempo sem instrumentação."
+resposta = "Está no próprio serviço ou em algo não instrumentado: espera por conexão do pool, serialização, pausa de GC, bloqueio ou chamada sem span. Compare com métricas do pool e do GC no mesmo horário, crie spans nos trechos suspeitos ou use um profiler. Fila antes do serviço também conta, se o span começa só quando a thread atende."
+
+[[pergunta]]
+titulo = "Conte uma investigação em que o trace apontou a causa."
+avalia = "Experiência real, contada com clareza e sem exagero."
+resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o sintoma, o span que chamou atenção, a hipótese descartada, a correção. Se o uso foi só em estudo ou projeto pessoal, diga isso."
