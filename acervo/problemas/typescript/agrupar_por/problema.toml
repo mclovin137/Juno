@@ -1,0 +1,15 @@
+titulo = "Agrupar por chave, com tipos"
+padrao = "TypeScript"
+item = "typescript"
+dificuldade = "fácil"
+posicao = 27
+link = ""
+abordagem = "Genéricos com keyof: o compilador só aceita uma chave que existe no item."
+complexidade = "O(n) de tempo e O(n) de espaço"
+
+[modelos]
+typescript = '''
+export function agruparPor<T>(itens: T[], chave: keyof T): Record<string, T[]> {
+  throw new Error("escreva aqui");
+}
+'''

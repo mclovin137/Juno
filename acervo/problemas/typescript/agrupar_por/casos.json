@@ -1,0 +1,7 @@
+{
+  "funcao": "agruparPor",
+  "casos": [
+    {"entrada": [[{"uf": "GO", "id": 1}, {"uf": "SP", "id": 2}, {"uf": "GO", "id": 3}], "uf"], "saida": {"GO": [{"uf": "GO", "id": 1}, {"uf": "GO", "id": 3}], "SP": [{"uf": "SP", "id": 2}]}},
+    {"entrada": [[], "uf"], "saida": {}}
+  ]
+}
