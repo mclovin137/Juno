@@ -20,6 +20,12 @@ PROVA = {
     "a_confirmar": "Nível de uso a confirmar em acervo/perfil.toml.",
 }
 ATIVIDADE = {"pergunta": "Responder", "relembrar": "Relembrar", "resolver": "Resolver"}
+ROTULO_DO_TIPO = {"problema": "código", "pergunta": "técnica", "comportamental": "conversa"}
+FORMATOS = {
+    "codigo": "Código e perguntas",
+    "tecnica": "Conversa técnica",
+    "rh": "Conversa com o RH",
+}
 LIMITE_DO_TEXTO = 4000
 LINGUAGEM = {"java": "Java", "python": "Python", "sql": "SQL", "typescript": "TypeScript"}
 
@@ -119,14 +125,31 @@ def _notas(c: dict, atividade: str, minutos: int) -> Marcacao:
         h("input", type="hidden", name="tipo", value=atividade),
         h("input", type="hidden", name="tempo", value=minutos),
         h("input", type="hidden", name="minutos", value="0", data_cronometro=True),
-        h("p", "Como foi? A nota decide quando este cartão volta."),
+        h("p", "Como foi?" + ("" if atividade == "comportamental" else " A nota decide quando este cartão volta.")),
         h("div", botoes, class_="notas"),
     )
 
 
+def _conversa(dados: dict) -> list:
+    """O que a conversa acrescenta: tempo de fala, o que soa sênior e o que perguntariam em seguida."""
+    marcas = [
+        h("label", h("input", type="checkbox", data_ponto=True), p, class_="marca") for p in dados.get("pontos", ())
+    ]
+    return [
+        h("p", data_fala=dados["meta"], class_="nota") if "meta" in dados else None,
+        h("fieldset", h("legend", "Marque o que você disse"), marcas, class_="pontos") if marcas else None,
+        h("p", id="sugestao", class_="nota", aria_live="polite") if marcas else None,
+        [h("h2", "Se insistirem"), h("ul", [h("li", p) for p in dados["insistem"]])] if dados.get("insistem") else None,
+    ]
+
+
 def cartao(c: dict, atividade: str, minutos: int) -> str:
     dados = c["conteudo"]
-    cabecalho = h("p", c["item"] or dados.get("padrao") or "Comportamental", class_="rotulo")
+    cabecalho = h(
+        "p",
+        c["item"] or dados.get("padrao") or ("Conversa" if "roteiros" in dados else "Comportamental"),
+        class_="rotulo",
+    )
     if atividade == "resolver":
         navegador = "python" in dados["linguagens"]
         corpo = [
@@ -148,7 +171,9 @@ def cartao(c: dict, atividade: str, minutos: int) -> str:
         enunciado = h("p", dados["enunciado"], class_="texto")
     else:
         pedido = "Responda em voz alta antes de abrir."
-        blocos = [("O que se avalia", dados["avalia"]), ("Resposta-modelo", dados["resposta"])]
+        blocos = [("Resposta-modelo", dados["resposta"]), ("O que se avalia", dados["avalia"])]
+        if "minha" in dados:
+            blocos.insert(0, ("Sua resposta", dados["minha"]))
         enunciado = None
     prova = h("p", PROVA[c["nivel_prova"]], class_="nota") if c["nivel_prova"] else None
     resposta = h(
@@ -156,6 +181,7 @@ def cartao(c: dict, atividade: str, minutos: int) -> str:
         h("summary", "Ver a resposta"),
         [[h("h2", t), h("p", v, class_="texto")] for t, v in blocos],
         prova,
+        _conversa(dados),
         _notas(c, atividade, minutos),
     )
     return pagina(dados["titulo"], cabecalho, enunciado, h("p", pedido), resposta, atual="/")
@@ -333,7 +359,7 @@ def simulados(lista: list[dict], vagas: list[dict]) -> str:
     linhas = [
         (
             h("a", s["dia"], href=f"/simulado/{s['id']}"),
-            s["vaga"] or "Geral",
+            FORMATOS[s["formato"] or "codigo"] + (f" · {s['vaga']}" if s["vaga"] else ""),
             "em aberto"
             if not s["fim"]
             else "completo"
@@ -344,13 +370,19 @@ def simulados(lista: list[dict], vagas: list[dict]) -> str:
     ]
     return pagina(
         "Simulado",
-        h("p", "45 minutos: 1 problema (25), 5 perguntas (15) e 1 comportamental (5)."),
+        h(
+            "ul",
+            h("li", h("b", "Código e perguntas"), ": 1 problema, 5 perguntas e 1 comportamental, em 45 minutos."),
+            h("li", h("b", "Conversa técnica"), ": 11 perguntas, uma por vez, da trajetória às suas perguntas."),
+            h("li", h("b", "Conversa com o RH"), ": motivação, saída, pontos a desenvolver e pretensão."),
+        ),
         formulario(
             "/simulado",
-            escolha("Tipo", "vaga_id", [("", "Geral"), *((v["id"], v["nome"]) for v in vagas)]),
+            escolha("Formato", "formato", list(FORMATOS.items())),
+            escolha("Vaga", "vaga_id", [("", "Nenhuma"), *((v["id"], v["nome"]) for v in vagas)]),
             h("button", "Começar"),
         ),
-        tabela(("Dia", "Vaga", "Estado"), linhas) if linhas else None,
+        tabela(("Dia", "Formato", "Estado"), linhas) if linhas else None,
         atual="/simulado",
     )
 
@@ -363,13 +395,20 @@ def simulado(s: dict, restam: int) -> str:
             "li",
             h(
                 "a",
-                h("span", "feito" if c["id"] in s["feitos"] else c["tipo"], class_="rotulo"),
+                h("span", "feito" if c["id"] in s["feitos"] else ROTULO_DO_TIPO[c["tipo"]], class_="rotulo"),
                 h("strong", c["titulo"]),
                 href=f"/cartao/{c['id']}?atividade={atividade[c['tipo']]}",
             ),
         )
         for c in s["itens"]
     ]
+    if s["formato"] not in (None, "codigo") and not s["fim"]:
+        # Como numa entrevista: a próxima pergunta só aparece depois da resposta.
+        proxima = next((i for i, c in enumerate(s["itens"]) if c["id"] not in s["feitos"]), None)
+        itens = [] if proxima is None else [itens[proxima]]
+        progresso = "Você respondeu a todas." if proxima is None else f"Pergunta {proxima + 1} de {len(s['itens'])}."
+    else:
+        progresso = ""
     titulos = {c["id"]: c["titulo"] for c in s["itens"]}
     situacao = (
         f"Média {resumo['media']} de 5, com {resumo['respondidos']} de {resumo['total']} respondidos em {resumo['minutos']} minutos."
@@ -380,8 +419,8 @@ def simulado(s: dict, restam: int) -> str:
     )
     rever = [h("h2", "Rever"), h("ul", [h("li", titulos[c]) for c in resumo["fracos"]])]
     return pagina(
-        "Simulado",
-        h("p", situacao),
+        FORMATOS[s["formato"] or "codigo"],
+        h("p", " ".join((progresso, situacao)).strip()),
         h("ol", itens, class_="cartoes"),
         juntar(rever) if s["fim"] and resumo["fracos"] else None,
         None if s["fim"] else formulario(f"/simulado/{s['id']}/encerrar", h("button", "Encerrar e ver o resumo")),

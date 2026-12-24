@@ -210,8 +210,8 @@ def importar(arquivo: Existente) -> None:
     """Devolve os dados exportados a um banco vazio. Se cair no meio, rode de novo."""
     try:
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
-        dados = {t: dados[t] for t in TABELAS}
-    except (ValueError, KeyError, TypeError):
+        dados = {t: [{c: linha.get(c) for c in TABELAS[t]} for linha in dados[t]] for t in TABELAS}
+    except (ValueError, KeyError, TypeError, AttributeError):
         sair("O arquivo não é uma exportação do Juno.")
     cliente = Cliente()
     for tabela in TABELAS:

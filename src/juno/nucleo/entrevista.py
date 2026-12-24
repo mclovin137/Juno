@@ -9,6 +9,8 @@ CAMPOS = tuple(ROTULOS)
 MINIMO = 20
 RELATIVO = re.compile(r"\d\s*(%|x\b|vezes)|\bde \d+\S* para \d+|metade|dobr", re.I)
 PERGUNTAS_NO_SIMULADO = 5
+PERGUNTAS_NA_CONVERSA = 3
+INICIO_DO_ENCERRAMENTO = 20
 
 
 def avaliar_star(historia: Mapping[str, str]) -> tuple[str, list[str]]:
@@ -26,6 +28,17 @@ def avaliar_star(historia: Mapping[str, str]) -> tuple[str, list[str]]:
     if re.search(r"\b(a gente|nós|fizemos|criamos)\b", historia["acao"], re.I):
         faltas.append("Na ação, diga o que você fez, não o que o time fez.")
     return estado, faltas
+
+
+def roteirizar(cartoes: Sequence[Mapping], semente: str, com_perguntas: bool, itens: Sequence[str] = ()) -> list[str]:
+    """A conversa segue a ordem do roteiro. A técnica leva 3 perguntas sorteadas antes do encerramento."""
+    fixas = sorted((c for c in cartoes if c["ordem"]), key=lambda c: c["ordem"])
+    if not com_perguntas:
+        return [c["id"] for c in fixas]
+    perguntas = [c for c in cartoes if c["tipo"] == "pergunta"]
+    sorteadas = sortear(perguntas, semente, itens)[:PERGUNTAS_NA_CONVERSA]
+    abertura = [c["id"] for c in fixas if c["ordem"] < INICIO_DO_ENCERRAMENTO]
+    return abertura + sorteadas + [c["id"] for c in fixas if c["ordem"] >= INICIO_DO_ENCERRAMENTO]
 
 
 def sortear(cartoes: Sequence[Mapping], semente: str, itens: Sequence[str] = ()) -> list[str]:

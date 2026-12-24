@@ -1,6 +1,8 @@
 """O acervo inteiro: toda solução passa nos casos, e todo item tem perguntas."""
 
+import json
 import re
+import shutil
 
 import pytest
 
@@ -48,3 +50,24 @@ def test_ids_e_textos_do_acervo():
     assert len({c["id"] for c in cartoes}) == len(cartoes)
     titulos = [c["conteudo"] for c in cartoes]
     assert len(set(titulos)) == len(titulos)
+
+
+def test_resposta_pessoal_entra_so_pelo_arquivo_local(tmp_path, monkeypatch):
+    copia = tmp_path / "acervo"
+    shutil.copytree(acervo.ACERVO, copia, ignore=shutil.ignore_patterns("*.local.toml"))
+    monkeypatch.setattr(acervo, "ACERVO", copia)
+    antes = {c["id"]: c for c in acervo.cartoes()}
+    assert not any("minha" in json.loads(c["conteudo"]) for c in antes.values())
+    (copia / "respostas.local.toml").write_text('entrevista-1 = "Sou eu."\n', encoding="utf-8")
+    depois = {c["id"]: c for c in acervo.cartoes()}
+    assert json.loads(depois["entrevista-1"]["conteudo"])["minha"] == "Sou eu."
+    assert acervo.cartoes(pessoal=False) == list(antes.values())
+    assert [i for i in antes if antes[i]["versao"] != depois[i]["versao"]] == ["entrevista-1"]
+
+
+def test_roteiros_tem_ordem_sem_repeticao():
+    cartoes = [json.loads(c["conteudo"]) for c in acervo.cartoes() if c["id"].startswith("entrevista-")]
+    for roteiro in ("tecnica", "rh"):
+        ordens = [c["roteiros"][roteiro] for c in cartoes if roteiro in c["roteiros"]]
+        assert len(ordens) == len(set(ordens)) >= 8
+    assert all(c["pontos"] and c["meta"] in (1, 2) for c in cartoes)

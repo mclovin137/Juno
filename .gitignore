@@ -12,7 +12,7 @@ coverage/
 target/
 node_modules/
 .venv/
-acervo/perfil.local.toml
+acervo/*.local.toml
 juno-treino/
 *.db
 __pycache__/

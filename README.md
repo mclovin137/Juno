@@ -2,9 +2,10 @@
 
 Treino para entrevistas de desenvolvimento, com repetição espaçada. Você diz quanto tempo tem, e o Juno escolhe o que revisar hoje.
 
-- **126 perguntas** com resposta-modelo, em 42 itens: Java, Spring, Kafka, arquitetura, nuvem, IA e outros
+- **146 perguntas** com resposta-modelo, em 42 itens: Java, Spring, Kafka, arquitetura, nuvem, IA e outros
 - **24 algoritmos** em Java e Python, com casos de teste, mais 4 exercícios de SQL e TypeScript
-- **Histórias STAR**, perguntas reais e simulado de 45 minutos, geral ou por vaga
+- **Simulado** em três formatos: código, conversa técnica e conversa com o RH, geral ou por vaga
+- **Histórias STAR** e registro das perguntas reais
 - Perguntas e Python no celular; Java, SQL e TypeScript no computador
 
 ## Ver funcionando

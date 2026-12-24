@@ -1,0 +1,228 @@
+# Roteiros de conversa. "roteiros" diz em qual conversa a pergunta entra e em que ordem.
+# Sem empresa nem número de ninguém: a sua versão fica em acervo/respostas.local.toml.
+
+[[pergunta]]
+titulo = "Me conte sua trajetória: por onde passou, em que tipo de negócio e qual era o seu papel."
+roteiros = { tecnica = 1 }
+meta = 2
+avalia = "Clareza e foco no que importa para a vaga."
+resposta = "Abra com quem você é hoje: cargo, anos de mercado e especialidade. Depois, cada empresa em uma ou duas frases: o problema, o que você fez e o resultado com número. Termine no trabalho atual e no que você quer fazer agora."
+pontos = [
+  "Abri com quem sou hoje, e não com a primeira empresa",
+  "Dei pelo menos um resultado com número igual ao do currículo",
+  "Falei o que eu fiz, e não só o que o time fez",
+  "Citei o meu maior diferencial",
+  "Terminei em cerca de 2 minutos",
+]
+insistem = ["Por que você saiu da empresa anterior?", "Qual desses trabalhos foi o mais difícil?"]
+
+[[pergunta]]
+titulo = "Vocês migraram um monólito para microsserviços. Como decidiram o que sai primeiro e como garantiram que nada quebrou?"
+roteiros = { tecnica = 2 }
+meta = 2
+avalia = "Critério de prioridade e segurança na mudança."
+resposta = "Diga o critério (dependência comum, valor, risco, fronteira clara), o padrão usado (Strangler Fig) e como o legado e o novo conviveram. Explique a validação: testes do comportamento atual, homologação, virada gradual do tráfego e plano de volta. Feche com o resultado. Se nunca fez, diga e conte como faria."
+pontos = [
+  "Dei o nome do padrão: Strangler Fig",
+  "Expliquei o critério da ordem dos módulos",
+  "Disse como validei, com passos concretos",
+  "Citei um trade-off da tecnologia escolhida",
+  "Contei como voltar atrás se desse errado",
+]
+insistem = ["Por que essa tecnologia, e não a mais comum no mercado?", "O que você não migraria?"]
+
+[[pergunta]]
+titulo = "Quando os serviços foram separados, como ficou o banco de dados? Como vocês mantinham a consistência?"
+roteiros = { tecnica = 3 }
+meta = 2
+avalia = "Dados distribuídos e honestidade sobre limites."
+resposta = "Diga se cada serviço tinha o seu banco e quem era o dono de cada dado. Explique a consistência: evento com outbox, consumidor idempotente e saga para fluxo longo. Se o sistema tinha uma falha de desenho, conte qual era, o efeito e o que você faria hoje, com firmeza. Não termine em “não sei como resolveram”."
+pontos = [
+  "Disse quem era o dono de cada dado",
+  "Citei outbox e idempotência no lugar certo",
+  "Dei um exemplo de falha no meio do fluxo",
+  "Fechei com “hoje eu faria assim”",
+]
+insistem = ["E se a mensagem chegar duas vezes?", "E se o último passo falhar?"]
+
+[[pergunta]]
+titulo = "Me descreva um fluxo real com saga: os passos, onde falhava e o que era compensado."
+roteiros = { tecnica = 4 }
+meta = 2
+avalia = "Exemplo vivido, com o vocabulário certo."
+resposta = "Escolha um fluxo que você conhece bem e conte os passos em ordem. Diga onde falhava e qual ação compensava cada passo: é uma transação compensatória, e não um rollback. Explique por que era orquestrada ou coreografada. Se o exemplo não vier, diga “deixe eu pegar um exemplo melhor” e pense; não invente."
+pontos = [
+  "Contei um fluxo concreto, passo a passo",
+  "Falei em transação compensatória, e não em rollback",
+  "Justifiquei orquestração ou coreografia",
+  "Expliquei por que cada passo precisa ser idempotente",
+]
+insistem = ["O que não dava para desfazer?", "Como o time via o andamento de uma operação?"]
+
+[[pergunta]]
+titulo = "Um microsserviço ficou lento em produção e os clientes reclamam. Como você investiga, passo a passo?"
+roteiros = { tecnica = 5 }
+meta = 2
+avalia = "Método de diagnóstico. Depurar o código é o último passo."
+resposta = "1. Métricas: quando começou, se coincide com publicação ou pico, p95 e p99, erros, CPU, memória, GC e pool de conexões. 2. Traces: em uma requisição lenta, qual span demora: banco, chamada externa ou fila. 3. Logs, pelo id do trace, para confirmar a causa. 4. Se o impacto é grande, mitigue antes: volte a versão ou escale. 5. Corrija, valide e crie um alerta. O Grafana mostra; quem guarda é o Prometheus, o Loki e o Jaeger."
+pontos = [
+  "Comecei pelas métricas, e não pelo código",
+  "Falei em p95 ou p99",
+  "Usei o trace para achar o trecho lento",
+  "Mitiguei antes de corrigir",
+  "Terminei com alerta ou prevenção",
+]
+insistem = ["E se todas as métricas do serviço estiverem normais?", "Escalar resolve se o gargalo for o banco?"]
+
+[[pergunta]]
+titulo = "Me explique a arquitetura de uma solução de IA que você colocou em uso: etapas, contexto e como você sabe que funciona."
+roteiros = { tecnica = 6 }
+meta = 2
+avalia = "Engenharia em volta do modelo, e não só o prompt."
+resposta = "Comece pelo problema e por quem usa. Descreva o que dispara, as etapas, de onde vem o contexto e quais ferramentas ele chama. Diga por que esse desenho e não um mais simples. Feche com a avaliação: a métrica antes e depois, o erro mais comum e onde uma pessoa confere."
+pontos = [
+  "Comecei pelo problema, e não pela ferramenta",
+  "Expliquei as etapas em ordem",
+  "Dei a métrica antes e depois, igual à do currículo",
+  "Disse qual erro ainda acontece",
+  "Falei de custo, permissão ou limite de execução",
+]
+insistem = ["O que acontece quando o modelo erra?", "Por que não um script comum?"]
+
+[[pergunta]]
+titulo = "Como foi para chegar aqui? Tudo certo?"
+roteiros = { rh = 1 }
+meta = 1
+avalia = "Primeira impressão."
+resposta = "Curto, positivo e devolvendo a pergunta: “Tudo certo, obrigado. E o seu dia, muitas conversas hoje?”. Não gaste tempo com o que deu errado no caminho."
+pontos = [
+  "Fui breve",
+  "Devolvi a pergunta",
+]
+insistem = []
+
+[[pergunta]]
+titulo = "Me conte sobre você."
+roteiros = { rh = 2 }
+meta = 2
+avalia = "Resumo que liga você à vaga."
+resposta = "Cargo e tempo de mercado, o que você resolve, uma ação com resultado e a ligação com a vaga. Em 90 segundos. Deixe detalhe para quando perguntarem."
+pontos = [
+  "Disse o que eu resolvo, e não só o cargo",
+  "Dei um resultado com número",
+  "Liguei a minha experiência à vaga",
+  "Fiquei abaixo de 2 minutos",
+]
+insistem = ["Qual desses resultados foi mais difícil?"]
+
+[[pergunta]]
+titulo = "Por que você quer trabalhar aqui?"
+roteiros = { rh = 3 }
+meta = 1
+avalia = "Se você leu sobre a empresa."
+resposta = "Cite um desafio específico da vaga ou da empresa e mostre onde você já fez algo parecido. Evite elogio genérico. Prepare esta resposta de novo para cada empresa."
+pontos = [
+  "Citei algo específico da empresa ou da vaga",
+  "Mostrei onde já fiz algo parecido",
+]
+insistem = ["O que você sabe sobre o nosso produto?"]
+
+[[pergunta]]
+titulo = "Por que você quer sair do emprego atual?"
+roteiros = { rh = 4 }
+meta = 1
+avalia = "Maturidade e motivação."
+resposta = "Diga o que você ganhou lá e o que busca agora: mais autonomia, escala ou escopo. O motivo é crescer, não fugir. Nunca fale mal da empresa nem do gestor."
+pontos = [
+  "Reconheci o que aprendi lá",
+  "Falei do que busco, e não do que me incomoda",
+  "Não critiquei ninguém",
+]
+insistem = ["Já conversou sobre isso com o seu gestor?"]
+
+[[pergunta]]
+titulo = "Por que você saiu da empresa anterior?"
+roteiros = { rh = 5 }
+meta = 1
+avalia = "Honestidade em uma frase."
+resposta = "O motivo verdadeiro em uma frase, sem se alongar, e logo o que você levou daquela experiência."
+pontos = [
+  "Dei o motivo em uma frase",
+  "Puxei para o que aprendi",
+]
+insistem = ["O que você faria diferente?"]
+
+[[pergunta]]
+titulo = "O que você fez neste intervalo do currículo?"
+roteiros = { rh = 6 }
+meta = 1
+avalia = "Transparência."
+resposta = "Diga o que aconteceu e o que você fez de verdade nesse tempo: estudo, projeto, família ou busca. Curto e sem justificativa longa. Só cite estudo se puder mostrar."
+pontos = [
+  "Fui direto",
+  "Só falei o que posso mostrar",
+]
+insistem = []
+
+[[pergunta]]
+titulo = "Que ponto você ainda precisa desenvolver?"
+roteiros = { rh = 7, tecnica = 20 }
+meta = 1
+avalia = "Autoconhecimento e ação."
+resposta = "Escolha uma lacuna real que não seja o centro da vaga, diga até onde você já vai e o que está fazendo para melhorar. Não use “sou perfeccionista”."
+pontos = [
+  "Escolhi um ponto real",
+  "Disse até onde já vou",
+  "Mostrei o que estou fazendo a respeito",
+]
+insistem = ["Como isso já atrapalhou o seu trabalho?"]
+
+[[pergunta]]
+titulo = "Onde você se vê em cinco anos?"
+roteiros = { rh = 8 }
+meta = 1
+avalia = "Direção e permanência."
+resposta = "Mostre uma direção técnica ou de liderança e como esta vaga faz parte dela. Seja específico no tipo de problema que você quer resolver."
+pontos = [
+  "Mostrei uma direção",
+  "Liguei a direção a esta vaga",
+]
+insistem = ["Prefere liderar pessoas ou seguir na parte técnica?"]
+
+[[pergunta]]
+titulo = "Você é novo para este nível, não acha?"
+roteiros = { rh = 9 }
+meta = 1
+avalia = "Segurança sem se defender."
+resposta = "Não discuta idade: fale do que já entregou. Duas entregas com resultado e uma decisão difícil que você tomou respondem melhor que anos de carteira."
+pontos = [
+  "Respondi com entregas",
+  "Mantive a calma e fui breve",
+]
+insistem = ["Qual decisão técnica você tomou sozinho?"]
+
+[[pergunta]]
+titulo = "Qual é a sua pretensão salarial?"
+roteiros = { rh = 10 }
+meta = 1
+avalia = "Preparo para negociar."
+resposta = "Pergunte primeiro a faixa e o modelo de contratação. Se insistirem, dê uma faixa que você pesquisou, comparando PJ e CLT na mesma base, com benefícios, férias e impostos."
+pontos = [
+  "Perguntei a faixa e o modelo",
+  "Tinha uma faixa pronta",
+  "Comparei PJ e CLT na mesma base",
+]
+insistem = ["E se o valor for menor do que você espera?"]
+
+[[pergunta]]
+titulo = "Você tem alguma pergunta para nós?"
+roteiros = { rh = 11, tecnica = 21 }
+meta = 1
+avalia = "Interesse real. A resposta nunca é “não”."
+resposta = "Leve três: uma sobre o problema técnico atual do time, uma sobre o que define sucesso nos primeiros seis meses e uma sobre como as decisões técnicas são tomadas. Contrato, reajuste e carreira ficam para o RH."
+pontos = [
+  "Perguntei sobre um problema real do time",
+  "Perguntei o que define sucesso na função",
+  "Não perguntei o que já estava na vaga",
+]
+insistem = []

@@ -9,7 +9,7 @@ Segurança > desempenho > qualidade de código > tempo de desenvolvimento. Em co
 ## Regras específicas
 
 - **Superfícies críticas:** `src/juno/worker/acesso.py`, a conferência de origem, `src/juno/worker/banco.py`, `migrations/`, `src/juno/cli/executar.py`, `.github/` e `scripts/publicar.sh`.
-- **O repositório é público.** Nunca versionar histórias, respostas de entrevista, currículo, exportação, token, `acervo/perfil.local.toml` ou nome de cliente e de empresa. Exemplos são fictícios e dizem isso.
+- **O repositório é público.** Nunca versionar histórias, respostas de entrevista, currículo, exportação, token, `acervo/*.local.toml` ou nome de cliente e de empresa. Exemplos são fictícios e dizem isso.
 - **Branches:** task em branch própria, PR para `dev` com a CI rápida verde e até 30 arquivos. `dev → main` só com revisão humana, seguida da revisão dos agentes. O dono faz o merge em `main`.
 - **Fluxo:** Roadmap → PRD → tasks → casos de teste, com o teste que falha primeiro. Os gates ficam em `.puck/gates.json`.
 - **Núcleo puro:** regra de agenda, dia, nota e simulado fica em `nucleo`, com data por parâmetro.

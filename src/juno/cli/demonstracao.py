@@ -30,8 +30,8 @@ HISTORIA = {
 
 async def preencher(banco: BancoLocal, hoje: date, dias: int = 30) -> None:
     sorteio = Random(7)  # nosec B311
-    cartoes = [{**c, "ativo": 1} for c in acervo.cartoes()]
-    await servico.publicar(banco, acervo.itens(), cartoes, [c["id"] for c in cartoes])
+    cartoes = [{**c, "ativo": 1} for c in acervo.cartoes(pessoal=False)]
+    await servico.publicar(banco, acervo.itens(pessoal=False), cartoes, [c["id"] for c in cartoes])
     for n in range(dias, 0, -1):
         dia = hoje - timedelta(days=n)
         for i, a in enumerate(await servico.hoje(banco, dia, 45)):

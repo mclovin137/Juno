@@ -33,7 +33,9 @@ Duas tentativas do mesmo cartão gravadas no mesmo instante podem deixar a próx
 
 Vencidos vêm antes dos novos, até 5 perguntas novas por dia. Segunda, quarta e sexta incluem um problema para resolver, se o tempo for de pelo menos 35 minutos. Nos outros dias, problema vencido vira “relembrar”, de 5 minutos.
 
-Com notas supostas e 45 minutos por dia, a simulação de 90 dias passa por cerca de 111 das 126 perguntas e 14 dos 24 problemas. É ordem de grandeza, não previsão.
+Com notas supostas e 45 minutos por dia, a simulação de 90 dias passa por cerca de 113 das 146 perguntas e 14 dos 28 problemas. As trilhas de ordem 4 (IA e front-end) quase não aparecem nesse prazo; use o foco por vaga para adiantá-las. É ordem de grandeza, não previsão.
+
+O simulado tem três formatos. “Código e perguntas” sorteia. As conversas seguem um roteiro e mostram uma pergunta por vez; a técnica leva 3 perguntas sorteadas no meio.
 
 O simulado é à parte: recebe as respostas dadas até 60 minutos depois do início e não desconta do tempo do dia. “Relembrar” não conta como problema resolvido nele.
 
