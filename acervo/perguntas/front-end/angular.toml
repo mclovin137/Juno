@@ -14,3 +14,18 @@ resposta = "Uma Promise resolve um único valor e começa na hora; um Observable
 titulo = "Descreva uma tela em Angular que você construiu e um problema que resolveu nela."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: estado, chamadas à API, formulários, desempenho ou acessibilidade, testes. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Como você faz uma chamada de API no Angular, com token e tratamento de erro?"
+avalia = "Organização das responsabilidades."
+resposta = "Um serviço injetável usa o HttpClient e devolve um Observable tipado. O componente consome com o async pipe ou com toSignal, que cancelam a inscrição sozinhos. O que vale para todas as chamadas fica em interceptors: incluir o token só para a sua API, tratar 401, registrar erro. O componente mostra carregando, erro e vazio. O tipo do TypeScript não valida a resposta: confira o que for crítico."
+
+[[pergunta]]
+titulo = "Uma tela em Angular está lenta. O que você faz?"
+avalia = "Medir antes de mexer."
+resposta = "Meça com o Angular DevTools e a aba Performance: é detecção de mudanças, DOM demais ou a API? Depois: OnPush ou signals para verificar menos componentes; track no @for para não recriar linhas; pipe puro ou computed no lugar de método no template; rolagem virtual ou paginação em lista longa; carregamento sob demanda de rotas e @defer. Muitas chamadas em sequência se resolvem na API ou em paralelo."
+
+[[pergunta]]
+titulo = "Quais ganchos do ciclo de vida de um componente Angular você usa, e para quê?"
+avalia = "Uso certo, e não a lista completa."
+resposta = "ngOnInit para iniciar o que depende dos inputs, como buscar dados; ngOnChanges para reagir à troca de um @Input (com signals, um computed ou effect costuma bastar); ngAfterViewInit para acessar elementos do template; ngOnDestroy para liberar recursos. O construtor fica só para injeção. Para cancelar inscrição, takeUntilDestroyed ou async pipe dispensam o ngOnDestroy."

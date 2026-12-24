@@ -14,3 +14,8 @@ resposta = "Use a saída estruturada do provedor, com esquema, em vez de pedir J
 titulo = "Que solução sua usou LangChain ou LangGraph, e o que você escreveria sem ele?"
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, os nós ou etapas, a avaliação, a parte que ficou mais difícil por causa do framework. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Quando você usa LangGraph em vez de uma cadeia simples?"
+avalia = "Reconhecer fluxo com estado."
+resposta = "Quando o fluxo tem estado, desvio ou volta: falta informação, busca de novo; a validação reprovou, corrige; precisa de aprovação, para e continua depois. No grafo, cada nó é uma etapa, as arestas decidem o próximo passo e o estado pode ser salvo (checkpoint) para retomar. Para entrada, prompt e saída em linha reta, uma cadeia ou uma função basta. Ponha limite de passos no ciclo."

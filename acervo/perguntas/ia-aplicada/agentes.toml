@@ -14,3 +14,8 @@ resposta = "Teto de passos, de tokens, de custo e de tempo, verificados no códi
 titulo = "Descreva um agente que você construiu e como mediu se ele ajudava."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a tarefa, as ferramentas, os limites, a métrica antes e depois, o erro mais comum. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Qual a diferença entre RAG e MCP?"
+avalia = "Não confundir técnica com protocolo."
+resposta = "RAG é uma técnica: busca trechos relevantes e os coloca no prompt para o modelo responder com base neles. MCP é um protocolo aberto que padroniza como uma aplicação de IA se liga a ferramentas, dados e prompts de fora. Um servidor MCP pode até oferecer a busca de um RAG. No MCP, o cuidado é com permissão: a ferramenta age com alguma identidade, então limite o que ela pode fazer e peça confirmação em ação irreversível."

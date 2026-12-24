@@ -14,3 +14,8 @@ resposta = "O valor padrão é avaliado uma vez, quando a função é definida, 
 titulo = "Onde você usou Python e por que não usou a linguagem principal do time?"
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o problema, as bibliotecas, como foi testado e publicado, o que faria diferente. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "Como você estrutura um projeto Python para produção?"
+avalia = "Prática além do script."
+resposta = "Dependências no pyproject.toml, com lockfile (uv ou Poetry) e ambiente isolado. Tipos com checagem no CI, Ruff para lint e formato, pytest para testes. Entrada e configuração validadas com Pydantic, e segredos fora do código. Para serviço, FastAPI, com async quando a espera é de rede, sempre com timeout e nova tentativa limitada. Log estruturado e imagem enxuta, sem root."
