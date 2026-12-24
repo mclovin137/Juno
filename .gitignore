@@ -1,0 +1,24 @@
+# Puck: segredos e artefatos locais
+.env
+.env.*
+!.env.example
+relatorio/
+.contexto/
+# Puck: artefatos de build e cobertura do esqueleto por stack
+coverage.xml
+/coverage.lcov
+.coverage
+coverage/
+target/
+node_modules/
+.venv/
+acervo/perfil.local.toml
+juno-treino/
+*.db
+__pycache__/
+.wrangler/
+.venv-workers/
+python_modules/
+.pytest_cache/
+.hypothesis/
+*.egg-info/
