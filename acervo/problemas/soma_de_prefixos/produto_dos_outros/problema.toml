@@ -1,0 +1,22 @@
+titulo = "Produto dos outros"
+padrao = "Soma de prefixos"
+dificuldade = "médio"
+posicao = 24
+link = "https://leetcode.com/problems/product-of-array-except-self/"
+abordagem = "Multiplique o acumulado da esquerda pelo acumulado da direita."
+complexidade = "O(n) de tempo e O(1) de espaço além da resposta"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int[] produtoDosOutros(int[] numeros) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def produto_dos_outros(numeros: list[int]) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''
