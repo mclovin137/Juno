@@ -1,0 +1,8 @@
+{"funcao": "maior_recipiente",
+  "casos": [
+    {"entrada": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "saida": 49},
+    {"entrada": [[1, 1]], "saida": 1},
+    {"entrada": [[4, 3, 2, 1, 4]], "saida": 16},
+    {"entrada": [[0, 2]], "saida": 0}
+  ]
+}

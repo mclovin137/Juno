@@ -1,0 +1,22 @@
+titulo = "Contar ilhas"
+padrao = "Busca em grafo"
+dificuldade = "médio"
+posicao = 7
+link = "https://leetcode.com/problems/number-of-islands/"
+abordagem = "Para cada terra não visitada, conte uma ilha e visite todas as vizinhas."
+complexidade = "O(linhas × colunas) de tempo e de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int contarIlhas(int[][] grade) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def contar_ilhas(grade: list[list[int]]) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

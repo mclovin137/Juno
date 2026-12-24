@@ -1,0 +1,9 @@
+{"funcao": "busca_em_lista_girada",
+  "casos": [
+    {"entrada": [[4, 5, 6, 7, 0, 1, 2], 0], "saida": 4},
+    {"entrada": [[4, 5, 6, 7, 0, 1, 2], 3], "saida": -1},
+    {"entrada": [[1], 1], "saida": 0},
+    {"entrada": [[3, 1], 1], "saida": 1},
+    {"entrada": [[5, 1, 3], 5], "saida": 0}
+  ]
+}

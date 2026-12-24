@@ -1,0 +1,9 @@
+{"funcao": "menor_caminho",
+  "casos": [
+    {"entrada": [[[0, 0], [1, 0]]], "saida": 3},
+    {"entrada": [[[0, 1], [1, 0]]], "saida": -1},
+    {"entrada": [[[0]]], "saida": 1},
+    {"entrada": [[[1]]], "saida": -1},
+    {"entrada": [[[0, 0, 0], [1, 1, 0], [0, 0, 0]]], "saida": 5}
+  ]
+}
