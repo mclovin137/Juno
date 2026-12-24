@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "juno",
+  "main": "src/entrada.py",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Arquivos estáticos saem direto da Cloudflare, sem gastar CPU do Worker.
+  "assets": { "directory": "publico" },
+  // Na primeira publicação o wrangler cria o banco e grava o database_id aqui.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "juno", "migrations_dir": "migrations" }
+  ],
+  "vars": { "JUNO_FUSO": "-3" },
+  "observability": { "enabled": true }
+}
