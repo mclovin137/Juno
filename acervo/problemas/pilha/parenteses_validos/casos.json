@@ -1,0 +1,10 @@
+{"funcao": "parenteses_validos",
+  "casos": [
+    {"entrada": ["()[]{}"], "saida": true},
+    {"entrada": ["(]"], "saida": false},
+    {"entrada": ["([)]"], "saida": false},
+    {"entrada": ["{[]}"], "saida": true},
+    {"entrada": ["(("], "saida": false},
+    {"entrada": [""], "saida": true}
+  ]
+}

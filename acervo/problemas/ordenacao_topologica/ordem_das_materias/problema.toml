@@ -1,0 +1,22 @@
+titulo = "Dá para cursar tudo?"
+padrao = "Ordenação topológica"
+dificuldade = "médio"
+posicao = 12
+link = "https://leetcode.com/problems/course-schedule/"
+abordagem = "Remova as matérias sem pré-requisito pendente; se sobrar alguma, há ciclo."
+complexidade = "O(matérias + pares) de tempo e de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    boolean ordemDasMaterias(int n, int[][] pares) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def ordem_das_materias(n: int, pares: list[list[int]]) -> bool:
+    raise NotImplementedError("escreva aqui")
+'''

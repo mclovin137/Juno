@@ -1,0 +1,9 @@
+{"funcao": "subir_escada",
+  "casos": [
+    {"entrada": [1], "saida": 1},
+    {"entrada": [2], "saida": 2},
+    {"entrada": [3], "saida": 3},
+    {"entrada": [5], "saida": 8},
+    {"entrada": [45], "saida": 1836311903}
+  ]
+}
