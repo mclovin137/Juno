@@ -5,7 +5,7 @@ Uma entrada por versão, escrita no PR de promoção `dev → main` pela skill `
 ## v0.1.0 — 2026-12-24 · Do primeiro problema ao projeto aberto
 
 - **Mudou:** treino por repetição espaçada no terminal e no navegador; 126 perguntas, 24 problemas em Java e Python e 4 de SQL e TypeScript; histórias STAR, perguntas reais, simulado, exportação, demonstração e revisão de currículo com modelo local.
-- **Riscos e limites:** o Worker ainda não foi publicado nem teve a CPU medida. A execução local não é uma sandbox. São cerca de 1.900 linhas, acima da meta de 1.200.
+- **Riscos e limites:** o Worker ainda não foi publicado nem teve a CPU medida. A execução local não é uma sandbox. São cerca de 2.050 linhas, acima da meta de 1.200.
 - **Migrações e recuperação:** `0001` e `0002` criam o banco. Volta: `juno exportar` antes de publicar e `juno importar` num banco vazio.
 - **Pendências:** aceites das etapas 0, 1, 3, 4 e 5, no roadmap.
 
