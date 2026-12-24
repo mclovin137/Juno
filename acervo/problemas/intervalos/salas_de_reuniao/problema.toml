@@ -1,0 +1,22 @@
+titulo = "Salas de reunião"
+padrao = "Intervalos"
+dificuldade = "médio"
+posicao = 19
+link = "https://leetcode.com/problems/meeting-rooms-ii/"
+abordagem = "Ordene pelo início e guarde os fins num heap mínimo: a sala que vaga primeiro é reaproveitada."
+complexidade = "O(n log n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int salasDeReuniao(int[][] reunioes) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def salas_de_reuniao(reunioes: list[list[int]]) -> int:
+    raise NotImplementedError("escreva aqui")
+'''

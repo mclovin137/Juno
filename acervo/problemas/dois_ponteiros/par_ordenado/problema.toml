@@ -1,0 +1,22 @@
+titulo = "Par com soma em lista ordenada"
+padrao = "Dois ponteiros"
+dificuldade = "fácil"
+posicao = 2
+link = "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+abordagem = "Um ponteiro em cada ponta: soma baixa avança o esquerdo, soma alta recua o direito."
+complexidade = "O(n) de tempo e O(1) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int[] parOrdenado(int[] numeros, int alvo) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def par_ordenado(numeros: list[int], alvo: int) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''

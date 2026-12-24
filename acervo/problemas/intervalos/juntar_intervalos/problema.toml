@@ -1,0 +1,22 @@
+titulo = "Juntar intervalos"
+padrao = "Intervalos"
+dificuldade = "médio"
+posicao = 6
+link = "https://leetcode.com/problems/merge-intervals/"
+abordagem = "Ordene pelo início e estenda o último intervalo enquanto o próximo começar antes do fim dele."
+complexidade = "O(n log n) de tempo e O(n) de espaço"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int[][] juntarIntervalos(int[][] intervalos) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def juntar_intervalos(intervalos: list[list[int]]) -> list[list[int]]:
+    raise NotImplementedError("escreva aqui")
+'''

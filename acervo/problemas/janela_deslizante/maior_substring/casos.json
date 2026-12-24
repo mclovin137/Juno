@@ -1,0 +1,9 @@
+{"funcao": "maior_substring",
+  "casos": [
+    {"entrada": ["abcabcbb"], "saida": 3},
+    {"entrada": ["bbbbb"], "saida": 1},
+    {"entrada": ["pwwkew"], "saida": 3},
+    {"entrada": [""], "saida": 0},
+    {"entrada": ["abba"], "saida": 2}
+  ]
+}

@@ -1,0 +1,22 @@
+titulo = "Juntar listas ordenadas"
+padrao = "Heap"
+dificuldade = "difícil"
+posicao = 21
+link = "https://leetcode.com/problems/merge-k-sorted-lists/"
+abordagem = "Mantenha num heap o próximo elemento de cada lista e retire sempre o menor."
+complexidade = "O(n log k) de tempo, com n elementos em k listas, e O(k) de espaço extra"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    List<Integer> juntarListas(int[][] listas) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def juntar_listas(listas: list[list[int]]) -> list[int]:
+    raise NotImplementedError("escreva aqui")
+'''

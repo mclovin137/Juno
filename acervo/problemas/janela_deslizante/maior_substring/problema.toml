@@ -1,0 +1,22 @@
+titulo = "Maior trecho sem repetição"
+padrao = "Janela deslizante"
+dificuldade = "médio"
+posicao = 3
+link = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+abordagem = "Mantenha uma janela sem repetição; ao repetir, mova o início para depois da última ocorrência."
+complexidade = "O(n) de tempo e O(k) de espaço, com k caracteres distintos"
+
+[modelos]
+java = '''
+import java.util.*;
+
+class Solucao {
+    int maiorSubstring(String texto) {
+        throw new UnsupportedOperationException("escreva aqui");
+    }
+}
+'''
+python = '''
+def maior_substring(texto: str) -> int:
+    raise NotImplementedError("escreva aqui")
+'''
