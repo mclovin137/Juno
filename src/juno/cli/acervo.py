@@ -6,6 +6,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from juno.nucleo.texto import simplificar
+
 RAIZ = Path(__file__).resolve().parents[3]
 ACERVO = RAIZ / "acervo"
 ARQUIVO = {"python": "solucao.py", "java": "Solucao.java", "sql": "solucao.sql", "typescript": "solucao.ts"}
@@ -70,7 +72,10 @@ def cartoes(pessoal: bool = True) -> list[dict]:
     minhas = _toml(local) if pessoal and local.exists() else {}
 
     def questao(id: str, tipo: str, item: str | None, n: int, p: dict) -> dict:
-        return _cartao(id, tipo, item, n, p | ({"minha": minhas[id]} if id in minhas else {}))
+        p = p | ({"minha": minhas[id]} if id in minhas else {})
+        # Pronto para a busca: normalizar tudo a cada consulta gastaria a CPU do Worker.
+        lido = [p[c] for c in ("titulo", "enunciado", "trecho", "minha", "resposta") if c in p]
+        return _cartao(id, tipo, item, n, p | {"busca": simplificar(" ".join([*lido, *p.get("pontos", ())]))})
 
     lista = []
     for arquivo in sorted(ACERVO.glob("perguntas/*/*.toml")):

@@ -19,3 +19,23 @@ resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: as fo
 titulo = "Como você divide os documentos (chunking) num RAG?"
 avalia = "Decisão medida, não receita."
 resposta = "Pela estrutura do documento: seção, título, tabela inteira, função. Uma pequena sobreposição evita cortar uma ideia no meio, e o título da seção vai junto como contexto. Trecho grande traz ruído; pequeno perde o sentido. Guarde metadados, como fonte, data e permissão, para filtrar. Decida medindo: perguntas reais e a taxa em que o trecho certo aparece entre os primeiros (recall@k)."
+
+[[pergunta]]
+titulo = "Desenhe um assistente que responde dúvidas sobre os documentos internos da empresa."
+forma = "desenho"
+minutos = 20
+meta = 20
+enunciado = '''
+Requisitos: responder com a fonte, dizer quando não sabe e nunca mostrar um documento que a pessoa não pode abrir. Os documentos mudam todo dia.
+Volume: 200 mil documentos, 2 mil pessoas. Há um limite de custo por mês.
+'''
+avalia = "Permissão, atualização, avaliação e custo."
+resposta = "Ingestão: evento de mudança dispara extração, divisão por seção e embeddings, com versão, data e permissões em cada trecho; documento apagado sai do índice. Consulta: identificar a pessoa, buscar por vetor e por palavra com o filtro de permissão dentro da consulta, reordenar e montar o prompt só com o que ela pode ver. Resposta com citação, e “não encontrei” quando nada passa do corte. O texto dos documentos é dado: não pode dar ordens ao modelo. Avaliação: perguntas reais com o trecho esperado (recall@k) e nota da resposta, rodadas a cada mudança. Custo: modelo menor por padrão, limite por pessoa e cache que respeite a permissão. Observe perguntas sem resposta: mostram o documento que falta."
+pontos = [
+  "Pus a permissão dentro da busca, e não na tela",
+  "Expliquei como o índice acompanha as mudanças",
+  "Disse como meço busca e resposta em separado",
+  "Previ o “não sei”",
+  "Falei de custo e de injeção de prompt",
+]
+insistem = ["Uma pessoa perdeu o acesso hoje. O que acontece?", "Como você descobre que piorou depois de trocar o modelo?"]

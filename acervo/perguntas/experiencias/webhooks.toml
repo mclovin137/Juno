@@ -1,0 +1,6 @@
+item = "webhooks"
+
+[[pergunta]]
+titulo = "Como você recebe um webhook com segurança e sem perder nem repetir evento?"
+avalia = "Confiabilidade na borda com terceiros."
+resposta = "Confira a assinatura HMAC sobre o corpo bruto, com comparação em tempo constante, e recuse horário antigo para evitar repetição maliciosa. Grave o evento e responda 2xx logo; o processamento vai para uma fila, porque o remetente desiste se você demorar. Use o id do evento como chave única: reenvio é normal. Não conte com a ordem: busque o estado atual na API ou compare a versão. E tenha uma conciliação periódica, porque webhook também se perde."

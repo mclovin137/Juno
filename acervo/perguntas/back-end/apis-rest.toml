@@ -14,3 +14,18 @@ resposta = "A regra é a compatibilidade. Mudanças compatíveis: acrescentar ca
 titulo = "Descreva uma API que você desenhou e uma decisão que mudaria hoje."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: recursos e códigos de status, erros, versão, autenticação, quem consumia. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "A rota exige login e responde 404 quando o pedido não existe. Qual é a falha grave?"
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@GetMapping("/pedidos/{id}")
+public Pedido buscar(@PathVariable Long id, @AuthenticationPrincipal Usuario usuario) {
+    return repositorio.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+}
+'''
+avalia = "Autorização por recurso, e não só autenticação."
+resposta = "O usuário logado não é usado: trocando o número na URL, qualquer pessoa lê o pedido de outra. É a falha de autorização por objeto (BOLA ou IDOR), a primeira da lista da OWASP para APIs. Busque pelo dono: findByIdAndClienteId(id, usuario.getClienteId()), e responda 404 também quando é de outro, para não confirmar que existe. Id aleatório dificulta, mas não corrige. Segundo problema: devolver a entidade expõe campos internos; use um DTO."

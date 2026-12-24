@@ -102,3 +102,14 @@ ordem = 4
 item = [
   { id = "angular", nome = "Angular" },
 ]
+
+# Tecnologias que aparecem só nas experiências do currículo: 1 pergunta cada, depois dos 42 itens.
+[[trilha]]
+nome = "Experiências"
+ordem = 5
+item = [
+  { id = "jsf", nome = "JSF" },
+  { id = "soap", nome = "SOAP" },
+  { id = "webhooks", nome = "Webhooks" },
+  { id = "php", nome = "PHP" },
+]

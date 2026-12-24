@@ -12,7 +12,7 @@ import time
 import urllib.request
 
 LIMITE_MS = 10
-CAMINHOS = ("/", "/cartao/java-1", "/progresso", "/historias", "/api/hoje")
+CAMINHOS = ("/", "/cartao/java-1", "/progresso", "/historias", "/estudar?busca=a", "/api/hoje")
 
 
 def eventos(texto: str) -> list[dict]:

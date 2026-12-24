@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 
 import pytest
 
+from juno.worker import servico
 from juno.worker.html import h
 
 HISTORIA = {
@@ -116,10 +117,10 @@ def test_simulado_do_comeco_ao_resumo(navegador):
 def test_progresso_aponta_o_ponto_mais_fraco(navegador):
     for n in (1, 2, 3):
         navegador.post(f"/cartao/rabbitmq-{n}", data={"tipo": "pergunta", "nota": "1"})
-        navegador.post(f"/cartao/quarkus-{n}", data={"tipo": "pergunta", "nota": "5"})
+        navegador.post(f"/cartao/mockito-{n}", data={"tipo": "pergunta", "nota": "5"})
     pagina = navegador.get("/progresso").text
     assert "Ponto mais fraco: Mensageria, com 0% de acerto." in pagina
-    assert "2 de 42 itens" in pagina
+    assert "2 de 46 itens" in pagina
 
 
 def abrir_simulado(navegador):
@@ -148,6 +149,16 @@ def test_simulado_esquecido_nao_captura_o_treino(navegador, banco):
     recuar_inicio(banco, timedelta(hours=3))
     r = navegador.post(f"/cartao/{ids[1]}", data={"tipo": "pergunta", "nota": "4", "tempo": "60"})
     assert r.headers["location"] == "/?minutos=60"
+
+
+def test_conversa_depois_do_prazo_so_oferece_encerrar(navegador, banco):
+    endereco = navegador.post("/simulado", data={"formato": "rh"}).headers["location"]
+    recuar_inicio(banco, timedelta(minutes=61))
+    pagina = navegador.get(endereco).text
+    assert "/cartao/" not in pagina and "O tempo acabou" in pagina and "Encerrar e ver o resumo" in pagina
+    assert "Começar outro encerra o anterior" in navegador.get("/simulado").text
+    navegador.post(f"{endereco}/encerrar")
+    assert "Começar outro encerra" not in navegador.get("/simulado").text
 
 
 def test_simulado_incompleto_nao_aparece_como_completo(navegador):
@@ -231,6 +242,83 @@ def test_estudar_mostra_e_busca_sem_mexer_na_agenda(navegador):
     assert "Como o HashMap funciona por dentro?" in achadas
     assert "0 perguntas" in navegador.get("/estudar", params={"busca": "100%' OR 1=1 --"}).text
     assert navegador.get("/api/dados/tentativa").json() == []
+
+
+def quantas(navegador, **filtro):
+    return int(re.search(r'"nota">(\d+) perguntas?', navegador.get("/estudar", params=filtro).text)[1])
+
+
+def test_busca_ignora_acento_e_caixa_e_nao_acha_nome_de_campo(navegador):
+    assert (
+        quantas(navegador, busca="ÍNDICE")
+        == quantas(navegador, busca="indice")
+        == quantas(navegador, busca="índice")
+        > 0
+    )
+    assert quantas(navegador, busca='log.error("Falha') == 1
+    assert quantas(navegador, busca='"titulo":') == 0
+    assert "1 pergunta com" in navegador.get("/estudar", params={"busca": "log.error"}).text
+    assert quantas(navegador, assunto="nao-existe") == 29
+
+
+def test_estudar_percorre_todas_as_paginas(navegador):
+    titulos, n = set(), 1
+    while True:
+        texto = navegador.get("/estudar", params={"busca": "a", "pagina": n}).text
+        achados = re.findall(r"<summary>.*?<strong>(.*?)</strong>", texto)
+        assert len(achados) <= 25
+        titulos |= set(achados)
+        if "Próximas" not in texto:
+            break
+        n += 1
+    assert n > 1 and len(titulos) == quantas(navegador, busca="a")
+
+
+def test_codigo_com_defeito_e_desenho_mostram_o_material_antes_da_resposta(navegador):
+    for id, trecho, pedido in (
+        ("jpa-hibernate-4", "pedido.setTotal(", "Diga em voz alta o defeito"),
+        ("saga-4", "não cobrar duas vezes", "Desenhe no papel"),
+    ):
+        pagina = navegador.get(f"/cartao/{id}").text
+        antes = pagina.split("<details>")[0]
+        assert trecho in antes and pedido in antes and "Resposta-modelo" not in antes
+        assert trecho in navegador.get("/estudar", params={"busca": trecho}).text
+
+
+def vencer(banco, id, dia):
+    linha = {"cartao_id": id, "repeticoes": 1, "intervalo": 1, "facilidade": 2.5, "proxima": dia}
+    linha["proxima_linguagem"] = None
+    asyncio.run(banco.gravar(servico.inserir("agenda", [linha], atualizar=True)))
+
+
+def test_desenho_vencido_entra_com_20_minutos_ou_avisa_que_nao_cabe(navegador, banco):
+    vencer(banco, "saga-4", "2000-01-01")
+    em_foco = [a for a in navegador.get("/api/hoje?minutos=30").json() if a["id"] == "saga-4"]
+    assert [(a["minutos"], a["forma"], a["nova"]) for a in em_foco] == [(20, "desenho", False)]
+    assert "Desenhar · 20 min" in navegador.get("/?minutos=30").text
+    curto = navegador.get("/?minutos=15").text
+    assert "Desenhos vencidos: 1" in curto and "/cartao/saga-4" not in curto
+    vencer(banco, "saga-4", "2999-01-01")
+    assert "Desenhos vencidos" not in navegador.get("/?minutos=15").text
+
+
+def test_leitura_de_codigo_aparece_com_rotulo_e_tempo(navegador, banco):
+    vencer(banco, "jpa-hibernate-4", "2000-01-01")
+    assert "Ler e achar o defeito · 5 min" in navegador.get("/?minutos=15").text
+
+
+def test_desenho_desconta_20_minutos_do_dia(navegador, banco):
+    navegador.post("/cartao/saga-4", data={"tipo": "pergunta", "nota": "4"})
+    assert sum(a["minutos"] for a in navegador.get("/api/hoje?minutos=30").json()) <= 10
+
+
+def test_simulado_nao_sorteia_desenho_de_20_minutos(navegador):
+    for _ in range(40):
+        for formato in ("codigo", "tecnica"):
+            navegador.post("/simulado", data={"formato": formato})
+    sorteados = " ".join(s["cartoes"] for s in navegador.get("/api/dados/simulado").json())
+    for id in ("microsservicos-5", "eventos-4", "saga-4", "rag-5"):
+        assert f'"{id}"' not in sorteados
 
 
 def test_dado_ausente_no_formulario(navegador):

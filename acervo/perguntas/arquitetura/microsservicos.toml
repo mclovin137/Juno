@@ -19,3 +19,23 @@ resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: a fro
 titulo = "Como você tira módulos de um monólito sem parar o sistema?"
 avalia = "Migração gradual, com nome e critério."
 resposta = "Com o padrão Strangler Fig: um gateway na frente envia cada rota para o legado ou para o serviço novo, e o legado encolhe aos poucos. Escolha primeiro um módulo com fronteira clara e valor, ou uma dependência comum, como a autenticação. Registre o comportamento atual com testes, extraia os dados junto (evento ou CDC na transição), vire o tráfego aos poucos e mantenha a volta. Antes disso, pergunte se um monólito modular resolveria."
+
+[[pergunta]]
+titulo = "Desenhe um encurtador de links."
+forma = "desenho"
+minutos = 20
+meta = 20
+enunciado = '''
+Requisitos: criar um link curto, redirecionar e mostrar quantos cliques ele teve. Links podem expirar.
+Volume: 1 milhão de links novos e 100 milhões de acessos por mês. O redirecionamento precisa ser rápido e não pode parar.
+'''
+avalia = "Conta de volume, separação entre leitura e escrita, simplicidade."
+resposta = "Conta: 100 milhões por mês dão cerca de 40 acessos por segundo, com picos de talvez 400. É pouco: um serviço com algumas réplicas atende. Dados: código curto como chave, URL, dono e validade. Código: 7 caracteres em base 62 (3,5 trilhões), aleatório, com chave única e nova tentativa em colisão; sequencial seria adivinhável. Leitura: cache na frente do banco, porque poucos links concentram os acessos. Redirecionamento 302, porque o 301 fica no navegador e some da contagem. Clique: publicar um evento e somar depois; se a contagem cair, o redirecionamento continua. Riscos: link malicioso, abuso na criação (limite por usuário) e cache com link expirado."
+pontos = [
+  "Perguntei ou assumi requisitos antes de desenhar",
+  "Fiz a conta de acessos por segundo",
+  "Separei o redirecionamento da contagem de cliques",
+  "Expliquei como o código é gerado e o que acontece em colisão",
+  "Disse o que falha primeiro e o que continua no ar",
+]
+insistem = ["E se um link viralizar?", "Como você apagaria um link na hora?", "Precisa mesmo de microsserviços aqui?"]

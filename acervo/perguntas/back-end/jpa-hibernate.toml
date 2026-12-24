@@ -14,3 +14,19 @@ resposta = "É o N+1: uma consulta para a lista e uma por item ao tocar a associ
 titulo = "Conte um problema de mapeamento ou de desempenho com JPA que você resolveu."
 avalia = "Experiência real, contada com clareza e sem exagero."
 resposta = "Use um caso seu, na primeira pessoa, em até 2 minutos. Cubra: o sintoma, como mediu, a consulta gerada, a correção e o teste que impede a volta. Se o uso foi só em estudo ou projeto pessoal, diga isso."
+
+[[pergunta]]
+titulo = "A simulação de desconto está mudando o pedido de verdade no banco. Ache o defeito."
+forma = "codigo"
+minutos = 5
+meta = 5
+trecho = '''
+@Transactional
+public PedidoDto simular(Long id, BigDecimal desconto) {
+    Pedido pedido = repositorio.findById(id).orElseThrow();
+    pedido.setTotal(pedido.getTotal().subtract(desconto));
+    return PedidoDto.de(pedido);
+}
+'''
+avalia = "Entidade gerenciada e dirty checking."
+resposta = "Não há save, mas não precisa: a entidade está gerenciada. No fim da transação, o Hibernate compara com a cópia original, vê o total diferente e faz o UPDATE. Calcule sem alterar a entidade: monte o DTO com o total já descontado. @Transactional(readOnly = true) ajuda como segunda proteção, porque o Spring desliga o flush automático do Hibernate, mas não substitui a correção."
