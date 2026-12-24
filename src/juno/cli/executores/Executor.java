@@ -12,7 +12,11 @@ public final class Executor {
     public static void main(String[] args) throws Exception {
         var dados = (Map<?, ?>) new Executor(Files.readString(Path.of(args[0]))).ler();
         var nome = (String) dados.get("funcao");
+        var casos = (List<?>) dados.get("casos");
+        int parametros = ((List<?>) ((Map<?, ?>) casos.get(0)).get("entrada")).size();
+        // Pelo número de parâmetros também: a solução pode ter um método auxiliar com o mesmo nome.
         var metodo = Arrays.stream(Solucao.class.getDeclaredMethods())
+            .filter(m -> m.getParameterCount() == parametros)
             .filter(m -> m.getName().equals(nome) || m.getName().equals(camelo(nome)))
             .findFirst().orElseThrow(() -> new NoSuchMethodException("Falta o método " + camelo(nome)));
         metodo.setAccessible(true);
@@ -20,7 +24,7 @@ public final class Executor {
         construtor.setAccessible(true);
         var saidas = new ArrayList<String>();
         long inicio = System.nanoTime();
-        for (var caso : (List<?>) dados.get("casos")) {
+        for (var caso : casos) {
             var entrada = (List<?>) ((Map<?, ?>) caso).get("entrada");
             var tipos = metodo.getGenericParameterTypes();
             var valores = new Object[tipos.length];

@@ -17,7 +17,7 @@ terminal ── juno ┤  roda Java, Python, SQL e TypeScript no computador
 ## Fronteiras verificadas na CI
 
 - **RA-001:** `nucleo` não importa `worker` nem `cli`.
-- **RA-002:** `worker` não importa `cli`. O que é do computador não entra no pacote publicado.
+- **RA-002:** `worker` não importa `cli`. O código da linha de comando vai junto no pacote, porque o Wrangler inclui todo `.py`, mas nunca é importado.
 
 ## Como a agenda funciona
 
@@ -34,6 +34,8 @@ Duas tentativas do mesmo cartão gravadas no mesmo instante podem deixar a próx
 Vencidos vêm antes dos novos, até 5 perguntas novas por dia. Segunda, quarta e sexta incluem um problema para resolver, se o tempo for de pelo menos 35 minutos. Nos outros dias, problema vencido vira “relembrar”, de 5 minutos.
 
 Com notas supostas e 45 minutos por dia, a simulação de 90 dias passa por cerca de 111 das 126 perguntas e 14 dos 24 problemas. É ordem de grandeza, não previsão.
+
+O simulado é à parte: recebe as respostas dadas até 60 minutos depois do início e não desconta do tempo do dia. “Relembrar” não conta como problema resolvido nele.
 
 ## Segurança
 

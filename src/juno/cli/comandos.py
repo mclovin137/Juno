@@ -4,6 +4,7 @@ import json
 import secrets
 import time
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -14,13 +15,15 @@ import typer
 
 from juno.cli import acervo, demonstracao
 from juno.cli.cliente import PASTA, Cliente, Fila, Indisponivel, Recusado, configuracao, gravar_privado, ler_json
-from juno.cli.executar import Falha, executar
+from juno.cli.executar import Falha, SemFerramenta, executar
 from juno.nucleo.agenda import limitar_nota
 from juno.worker.acesso import resumo
 from juno.worker.servico import TABELAS
 
 app = typer.Typer(help="Treino para entrevistas.", no_args_is_help=True, pretty_exceptions_show_locals=False)
 LOCAIS = ("localhost", "127.0.0.1", "::1")
+Existente = Annotated[Path, typer.Argument(exists=True, dir_okay=False)]
+LOTE = 500_000  # metade do limite de corpo do servidor
 SESSAO = PASTA / "sessao.json"
 
 
@@ -73,13 +76,14 @@ def treinar(
     problema: Annotated[str, typer.Argument(help="Sem valor, usa o problema do dia.")] = "",
     linguagem: Annotated[str, typer.Option(help="Padrão: a linguagem da vez.")] = "",
     pasta: Annotated[Path, typer.Option(help="Onde criar o arquivo.")] = Path("juno-treino"),
+    minutos: Annotated[int, typer.Option(min=5, max=240, help="Tempo do dia, para escolher o problema.")] = 45,
 ) -> None:
     """Cria o arquivo do problema na linguagem da vez e liga o cronômetro."""
     todos = acervo.problemas()
     try:
         cliente = conectar()
         if not problema:
-            dia = [a for a in cliente.pedir("GET", "/api/hoje?minutos=45") if a["atividade"] == "resolver"]
+            dia = [a for a in cliente.pedir("GET", f"/api/hoje?minutos={minutos}") if a["atividade"] == "resolver"]
             if not dia:
                 sair("Hoje não há problema para resolver. Informe um: juno treinar <problema>.")
             problema = dia[0]["id"]
@@ -94,11 +98,19 @@ def treinar(
     if linguagem not in p.linguagens:
         sair(f"{problema} aceita: {', '.join(p.linguagens)}.")
     arquivo = pasta / problema / acervo.ARQUIVO[linguagem]
-    if not arquivo.exists():
+    sessao = {"problema": problema, "linguagem": linguagem, "arquivo": str(arquivo.resolve())}
+    aberta = ler_json(SESSAO, {})
+    if arquivo.exists() and sessao.items() <= aberta.items():
+        typer.echo("Este treino já está aberto: o arquivo e o cronômetro continuam.")
+    else:
+        if arquivo.exists():
+            # Recomeça do zero, senão a revisão viria com a resposta pronta.
+            antigo = arquivo.with_stem(f"{arquivo.stem}-{datetime.now():%Y%m%d-%H%M%S}")
+            arquivo.rename(antigo)
+            typer.echo(f"Sua versão anterior ficou em {antigo}.")
         arquivo.parent.mkdir(parents=True, exist_ok=True)
         arquivo.write_text(p.dados["modelos"][linguagem], encoding="utf-8")
-    sessao = {"problema": problema, "linguagem": linguagem, "inicio": time.time()}
-    gravar_privado(SESSAO, {**sessao, "arquivo": str(arquivo.resolve())})
+        gravar_privado(SESSAO, {**sessao, "inicio": time.time()})
     typer.secho(p.dados["titulo"], bold=True)
     typer.echo((p.pasta / "enunciado.md").read_text(encoding="utf-8"))
     typer.echo(f"Escreva em {arquivo} e rode: juno testar")
@@ -117,6 +129,8 @@ def testar(
         passou = r.passou
         typer.secho(f"{r.passaram} de {r.total} casos em {r.ms:.0f} ms.", fg="green" if passou else "red")
         typer.echo("\n".join(r.falhas[:3]))
+    except SemFerramenta as erro:
+        sair(f"{erro} Nada foi registrado e o treino continua aberto.")
     except Falha as falha:
         passou = False
         typer.secho(str(falha), fg="red")
@@ -148,6 +162,7 @@ def testar(
         typer.echo(f"Registrado: nota {minha['nota']}, volta em {minha['proxima']}.")
     elif not recusas:
         typer.secho("O servidor não respondeu: guardado, sobe na próxima execução.", fg="yellow")
+    typer.echo("Os casos não conferem a complexidade. Compare a sua com a de referência.")
     typer.echo(f"Abordagem: {p.dados['abordagem']} ({p.dados['complexidade']})")
     typer.echo(f"Solução de referência: {p.solucao(s['linguagem'])}")
 
@@ -176,16 +191,35 @@ def exportar(arquivo: Path) -> None:
     typer.echo(f"{sum(map(len, dados.values()))} registros em {arquivo}. Ele tem dados pessoais.")
 
 
+def lotes(linhas: list[dict]) -> Iterator[list[dict]]:
+    """Divide pelo tamanho em bytes, para nenhum lote passar do limite do servidor."""
+    lote, tamanho = [], 0
+    for linha in linhas:
+        bytes_da_linha = len(json.dumps(linha))
+        if lote and tamanho + bytes_da_linha > LOTE:
+            yield lote
+            lote, tamanho = [], 0
+        lote.append(linha)
+        tamanho += bytes_da_linha
+    if lote:
+        yield lote
+
+
 @app.command()
-def importar(arquivo: Path) -> None:
+def importar(arquivo: Existente) -> None:
     """Devolve os dados exportados a um banco vazio. Se cair no meio, rode de novo."""
-    cliente, dados = Cliente(), json.loads(arquivo.read_text(encoding="utf-8"))
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        dados = {t: dados[t] for t in TABELAS}
+    except (ValueError, KeyError, TypeError):
+        sair("O arquivo não é uma exportação do Juno.")
+    cliente = Cliente()
     for tabela in TABELAS:
         if any(linha not in dados[tabela] for linha in cliente.pedir("GET", f"/api/dados/{tabela}")):
             sair("O banco de destino já tem outros dados. Nada foi alterado.")
     for tabela in TABELAS:
-        for i in range(0, len(dados[tabela]), 100):
-            cliente.pedir("POST", f"/api/dados/{tabela}", dados[tabela][i : i + 100])
+        for lote in lotes(dados[tabela]):
+            cliente.pedir("POST", f"/api/dados/{tabela}", lote)
     typer.echo(f"{sum(map(len, dados.values()))} registros importados.")
 
 
@@ -224,7 +258,7 @@ def demo(porta: int = 8001) -> None:
 
 @app.command()
 def curriculo(
-    arquivo: Path,
+    arquivo: Existente,
     modelo: Annotated[str, typer.Option(help="Modelo instalado no servidor local.")] = "qwen3:8b",
     servidor: Annotated[
         str, typer.Option(help="API compatível com OpenAI, só neste computador.")

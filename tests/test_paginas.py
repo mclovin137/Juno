@@ -1,7 +1,8 @@
 """Páginas: fluxo completo pelo navegador, sem JavaScript."""
 
+import asyncio
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 from html.parser import HTMLParser
 
 import pytest
@@ -108,6 +109,61 @@ def test_progresso_aponta_o_ponto_mais_fraco(navegador):
     pagina = navegador.get("/progresso").text
     assert "Ponto mais fraco: Mensageria, com 0% de acerto." in pagina
     assert "2 de 42 itens" in pagina
+
+
+def abrir_simulado(navegador):
+    endereco = navegador.post("/simulado", data={"vaga_id": ""}).headers["location"]
+    ids = re.findall(r'href="/cartao/([^?"]+)', navegador.get(endereco).text)
+    return endereco, ids
+
+
+def recuar_inicio(banco, tempo):
+    (s,) = asyncio.run(banco.ler("SELECT id, inicio FROM simulado"))
+    inicio = (datetime.fromisoformat(s["inicio"]) - tempo).isoformat()
+    sql = "UPDATE simulado SET dia = '2000-01-01', inicio = ?1 ->> 'inicio' WHERE id = ?1 ->> 'id'"
+    asyncio.run(banco.gravar((sql, {"id": s["id"], "inicio": inicio})))
+
+
+def test_simulado_vale_pelo_horario_e_nao_pelo_dia(navegador, banco):
+    endereco, ids = abrir_simulado(navegador)
+    recuar_inicio(banco, timedelta(minutes=50))  # começou "ontem", há 50 minutos
+    r = navegador.post(f"/cartao/{ids[1]}", data={"tipo": "pergunta", "nota": "4"})
+    assert r.headers["location"] == endereco
+    assert "O tempo acabou" in navegador.get(endereco).text
+
+
+def test_simulado_esquecido_nao_captura_o_treino(navegador, banco):
+    _, ids = abrir_simulado(navegador)
+    recuar_inicio(banco, timedelta(hours=3))
+    r = navegador.post(f"/cartao/{ids[1]}", data={"tipo": "pergunta", "nota": "4", "tempo": "60"})
+    assert r.headers["location"] == "/?minutos=60"
+
+
+def test_simulado_incompleto_nao_aparece_como_completo(navegador):
+    endereco, ids = abrir_simulado(navegador)
+    navegador.post(f"/cartao/{ids[0]}", data={"tipo": "relembrar", "nota": "5"})
+    navegador.post(f"/cartao/{ids[1]}", data={"tipo": "pergunta", "nota": "5"})
+    navegador.post(f"{endereco}/encerrar")
+    lista = navegador.get("/simulado").text
+    assert "1 de 7" in lista and "completo" not in lista
+
+
+def test_o_tempo_escolhido_acompanha_o_treino(navegador):
+    link = re.search(r'href="(/cartao/[^"]+)"', navegador.get("/?minutos=60").text)[1].replace("&amp;", "&")
+    assert "minutos=60" in link
+    assert 'name="tempo" value="60"' in navegador.get(link.replace("resolver", "relembrar")).text
+
+
+def test_quebra_de_linha_conta_como_no_navegador(navegador):
+    acao = "\n".join(["a" * 99] * 40)
+    navegador.post("/historias/h1", data=HISTORIA | {"acao": acao.replace("\n", "\r\n")})
+    assert navegador.get("/api/dados/historia").json()[0]["acao"] == acao
+
+
+def test_erro_de_formulario_vira_pagina(navegador):
+    r = navegador.post("/vagas", data={"nome": "a" * 101, "ate": "2099-01-01"})
+    assert r.status_code == 422 and "acima de 100 caracteres" in r.text and "<h1>" in r.text
+    assert "<h1>" in navegador.get("/cartao/nao-existe").text
 
 
 def test_dado_ausente_no_formulario(navegador):

@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from juno.nucleo.entrevista import CAMPOS
+from juno.nucleo.entrevista import CAMPOS, ROTULOS
 from juno.worker.html import Marcacao, h, juntar
 
 MENU = {
@@ -68,6 +68,15 @@ def entrar(erro: str = "") -> str:
     )
 
 
+def erro(mensagem: str) -> str:
+    return pagina(
+        "Não deu certo",
+        h("p", mensagem, class_="erro", role="alert"),
+        h("p", "Use o voltar do navegador para corrigir o que você preencheu."),
+        h("a", "Ir para Hoje", href="/", class_="botao"),
+    )
+
+
 def hoje(atividades: list[dict], minutos: int, em_foco: list[str]) -> str:
     total = sum(a["minutos"] for a in atividades)
     lista = [
@@ -84,7 +93,7 @@ def hoje(atividades: list[dict], minutos: int, em_foco: list[str]) -> str:
                     " · nova" if a["nova"] else "",
                     class_="nota",
                 ),
-                href=f"/cartao/{a['id']}?atividade={a['atividade']}",
+                href=f"/cartao/{a['id']}?atividade={a['atividade']}&minutos={minutos}",
             ),
         )
         for a in atividades
@@ -103,19 +112,19 @@ def hoje(atividades: list[dict], minutos: int, em_foco: list[str]) -> str:
     )
 
 
-def _notas(c: dict, atividade: str, passou: bool | None = None) -> Marcacao:
-    limite = 2 if passou is False else 5
-    botoes = [h("button", h("b", n), nome, name="nota", value=n, disabled=n > limite) for n, nome in enumerate(NOTAS)]
+def _notas(c: dict, atividade: str, minutos: int) -> Marcacao:
+    botoes = [h("button", h("b", n), nome, name="nota", value=n) for n, nome in enumerate(NOTAS)]
     return formulario(
         f"/cartao/{c['id']}",
         h("input", type="hidden", name="tipo", value=atividade),
+        h("input", type="hidden", name="tempo", value=minutos),
         h("input", type="hidden", name="minutos", value="0", data_cronometro=True),
         h("p", "Como foi? A nota decide quando este cartão volta."),
         h("div", botoes, class_="notas"),
     )
 
 
-def cartao(c: dict, atividade: str) -> str:
+def cartao(c: dict, atividade: str, minutos: int) -> str:
     dados = c["conteudo"]
     cabecalho = h("p", c["item"] or dados.get("padrao") or "Comportamental", class_="rotulo")
     if atividade == "resolver":
@@ -124,7 +133,9 @@ def cartao(c: dict, atividade: str) -> str:
             h("p", dados["enunciado"], class_="texto"),
             h("p", h("a", "Problema original", href=dados["link"], rel="noreferrer")) if dados["link"] else None,
             h("p", "No computador: ", h("code", f"juno treinar {c['id']}")),
-            h("p", h("a", "Resolver em Python aqui", href=f"/codigo/{c['id']}", class_="botao")) if navegador else None,
+            h("p", h("a", "Resolver em Python aqui", href=f"/codigo/{c['id']}?minutos={minutos}", class_="botao"))
+            if navegador
+            else None,
         ]
         return pagina(dados["titulo"], cabecalho, corpo, atual="/")
     if atividade == "relembrar":
@@ -145,12 +156,12 @@ def cartao(c: dict, atividade: str) -> str:
         h("summary", "Ver a resposta"),
         [[h("h2", t), h("p", v, class_="texto")] for t, v in blocos],
         prova,
-        _notas(c, atividade),
+        _notas(c, atividade, minutos),
     )
     return pagina(dados["titulo"], cabecalho, enunciado, h("p", pedido), resposta, atual="/")
 
 
-def codigo(c: dict) -> str:
+def codigo(c: dict, minutos: int) -> str:
     dados = c["conteudo"]
     editor = h(
         "textarea",
@@ -171,6 +182,7 @@ def codigo(c: dict) -> str:
         formulario(
             f"/cartao/{c['id']}",
             h("input", type="hidden", name="tipo", value="resolver"),
+            h("input", type="hidden", name="tempo", value=minutos),
             h("input", type="hidden", name="linguagem", value="python"),
             h("input", type="hidden", name="passou", value="", id="passou"),
             h("input", type="hidden", name="minutos", value="0", data_cronometro=True),
@@ -229,9 +241,6 @@ def progresso(itens: list[dict], grupos: list[dict], vagas: list[dict], hoje_iso
         ),
         atual="/progresso",
     )
-
-
-ROTULOS = {"situacao": "Situação", "tarefa": "Tarefa", "acao": "Ação", "resultado": "Resultado"}
 
 
 def historias(lista: list[dict], sorteada: dict | None) -> str:
@@ -322,7 +331,15 @@ def reais(lista: list[dict], itens: list[dict], hoje_iso: str) -> str:
 
 def simulados(lista: list[dict], vagas: list[dict]) -> str:
     linhas = [
-        (h("a", s["dia"], href=f"/simulado/{s['id']}"), s["vaga"] or "Geral", "completo" if s["fim"] else "em aberto")
+        (
+            h("a", s["dia"], href=f"/simulado/{s['id']}"),
+            s["vaga"] or "Geral",
+            "em aberto"
+            if not s["fim"]
+            else "completo"
+            if s["feitos"] == s["total"]
+            else f"{s['feitos']} de {s['total']}",
+        )
         for s in lista
     ]
     return pagina(
@@ -357,7 +374,9 @@ def simulado(s: dict, restam: int) -> str:
     situacao = (
         f"Média {resumo['media']} de 5, com {resumo['respondidos']} de {resumo['total']} respondidos em {resumo['minutos']} minutos."
         if s["fim"]
-        else f"Restam {max(0, restam)} minutos."
+        else f"Restam {restam} minutos."
+        if restam > 0
+        else "O tempo acabou. Encerre para ver o resumo."
     )
     rever = [h("h2", "Rever"), h("ul", [h("li", titulos[c]) for c in resumo["fracos"]])]
     return pagina(

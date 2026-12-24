@@ -1,5 +1,6 @@
 """Linha de comando e executores: treino, falha, falta de internet, exportação."""
 
+import importlib.util
 import json
 import os
 import threading
@@ -47,6 +48,77 @@ def test_etapa_0_o_mesmo_problema_em_java_e_python(juno):
     assert "4 de 4 casos" in juno("testar", entrada="9\n4\n")
     tentativas = cliente.Cliente().pedir("GET", "/api/dados/tentativa")
     assert sorted(t["linguagem"] for t in tentativas) == ["java", "python"]
+
+
+def test_repetir_o_problema_recomeca_do_modelo(juno):
+    juno("treinar", "soma_de_dois", "--linguagem", "python")
+    escrever_solucao("python")
+    assert "continuam" in juno("treinar", "soma_de_dois", "--linguagem", "python")
+    juno("testar", "--nota", "5")
+    assert "versão anterior" in juno("treinar", "soma_de_dois", "--linguagem", "python")
+    pasta = Path("juno-treino/soma_de_dois")
+    assert "NotImplementedError" in (pasta / "solucao.py").read_text()
+    assert len(list(pasta.glob("solucao-*.py"))) == 1
+
+
+def test_sem_java_nada_e_registrado(juno, monkeypatch):
+    juno("treinar", "soma_de_dois", "--linguagem", "java")
+    escrever_solucao("java")
+    monkeypatch.setattr("juno.cli.executar.shutil.which", lambda _: None)
+    assert "Nada foi registrado" in juno("testar", "--nota", "5", codigo=1)
+    monkeypatch.undo()
+
+
+def test_java_aceita_metodo_auxiliar_com_o_mesmo_nome(tmp_path):
+    escada = acervo.problemas()["subir_escada"]
+    arquivo = tmp_path / "Solucao.java"
+    arquivo.write_text(
+        "import java.util.*;\nclass Solucao {\n"
+        "  int subirEscada(int n, Map<Integer, Integer> m) {\n"
+        "    if (n < 2) return 1;\n    if (m.containsKey(n)) return m.get(n);\n"
+        "    int r = subirEscada(n - 1, m) + subirEscada(n - 2, m);\n    m.put(n, r);\n    return r;\n  }\n"
+        "  int subirEscada(int n) { return subirEscada(n, new HashMap<>()); }\n}\n"
+    )
+    assert executar(arquivo, escada.casos, "java").passou
+
+
+def test_importacao_invalida_ou_ausente_explica(juno):
+    juno("importar", "nao-existe.json", codigo=2)
+    Path("ruim.json").write_text("[]")
+    assert "não é uma exportação" in juno("importar", "ruim.json", codigo=1)
+
+
+def test_lotes_respeitam_o_limite_do_servidor():
+    linhas = [{"id": str(i), "texto": "á" * 3000} for i in range(100)]
+    grupos = list(comandos.lotes(linhas))
+    assert [x for g in grupos for x in g] == linhas
+    assert max(len(json.dumps(g)) for g in grupos) < 1_000_000
+
+
+def test_outro_terminal_ja_moveu_a_recusada(juno):
+    fila = cliente.Fila()
+    fila.acrescentar({**PENDENTE, "id": "a"})
+
+    def recusar(_corpo):
+        (fila.pasta / "a.json").unlink()
+        raise cliente.Recusado("404")
+
+    assert len(fila.enviar(Respostas(recusar))[1]) == 1
+
+
+def test_gravacao_que_falha_nao_deixa_resto(tmp_path):
+    (tmp_path / "pasta").mkdir()
+    with pytest.raises(OSError):
+        cliente.gravar_privado(tmp_path / "pasta", {"dado": "pessoal"})
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_leitura_do_tail_da_cloudflare():
+    espec = importlib.util.spec_from_file_location("medir", acervo.RAIZ / "scripts" / "medir-cpu.py")
+    medir = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(medir)
+    texto = "Conectado\n" + "\n".join(json.dumps({"cpuTime": n, "x": {"y": 1}}, indent=2) for n in range(3)) + '\n{"cpu'
+    assert [e["cpuTime"] for e in medir.eventos(texto)] == [0, 1, 2]
 
 
 def test_solucao_que_falha_pode_continuar_ou_encerrar_com_nota_2(juno):

@@ -10,7 +10,6 @@ import time
 
 from fastapi import HTTPException, Request
 
-COOKIE = "juno"
 DURACAO = 30 * 24 * 3600
 
 
@@ -20,6 +19,11 @@ def resumo(token: str) -> str:
 
 def confere(token: str, hash_guardado: str) -> bool:
     return hmac.compare_digest(resumo(token), hash_guardado)
+
+
+def nome_do_cookie(hash_guardado: str) -> str:
+    """Um nome por token: o Juno local e a demonstração não derrubam a sessão um do outro."""
+    return f"juno-{hash_guardado[:8]}"
 
 
 def _assinar(expira: str, hash_guardado: str) -> str:
@@ -50,7 +54,7 @@ def exigir_login(request: Request) -> None:
     esquema, _, token = request.headers.get("authorization", "").partition(" ")
     if esquema.lower() == "bearer" and confere(token, hash_guardado):
         return
-    if sessao_valida(request.cookies.get(COOKIE, ""), hash_guardado):
+    if sessao_valida(request.cookies.get(nome_do_cookie(hash_guardado), ""), hash_guardado):
         if request.method == "GET" or mesma_origem(request):
             return
         raise HTTPException(403, "origem diferente")

@@ -1,5 +1,6 @@
 """API, login e gravação, sobre um banco SQLite real."""
 
+import asyncio
 import uuid
 from datetime import timedelta
 
@@ -7,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from juno.cli import acervo
-from juno.worker import acesso
+from juno.worker import acesso, servico
 from juno.worker.app import Ambiente, criar_app, rotas
 from juno.worker.banco import BancoLocal
 from juno.worker.servico import TABELAS
@@ -55,7 +56,7 @@ def test_cookie_e_protegido_e_expira(anonimo, monkeypatch):
     assert all(x in cookie for x in ("httponly", "secure", "samesite=strict"))
     assert "token-de-teste" not in cookie
     assert anonimo.get("/").status_code == 200
-    valor = anonimo.cookies["juno"]
+    valor = anonimo.cookies[acesso.nome_do_cookie(acesso.resumo("token-de-teste"))]
     segredo = acesso.resumo("token-de-teste")
     assert acesso.sessao_valida(valor, segredo)
     assert not acesso.sessao_valida("9" + valor, segredo)
@@ -180,6 +181,32 @@ def test_o_dia_e_o_do_fuso_do_juno(api):
 
 def test_corpo_sem_tamanho_e_recusado(anonimo):
     assert anonimo.post("/entrar", content=iter([b"x" * 10])).status_code == 411
+
+
+def test_tamanho_declarado_com_corpo_em_partes_e_recusado(anonimo):
+    cabecalhos = {"Content-Length": "5", "Transfer-Encoding": "chunked"}
+    assert anonimo.post("/entrar", content=b"token", headers=cabecalhos).status_code == 411
+
+
+def test_data_impossivel_nao_derruba_a_api(api):
+    r = api.post("/api/tentativas", json=tentativa(feita_em="0001-01-01T00:00:00+14:00"))
+    assert r.status_code == 422
+
+
+def test_dois_envios_simultaneos_do_mesmo_id(banco, monkeypatch):
+    t = tentativa() | {"passou": None, "linguagem": None, "dia": "2026-12-24", "criada_em": "2026-12-24T10:00:00"}
+    ler = banco.ler
+
+    async def ler_antes_do_outro(sql, dados=None):
+        linhas = await ler(sql, dados)
+        if "FROM tentativa WHERE cartao_id" in sql:  # o outro pedido grava logo depois desta leitura
+            monkeypatch.setattr(banco, "ler", ler)
+            assert not (await servico.registrar(banco, t))["repetida"]
+        return linhas
+
+    monkeypatch.setattr(banco, "ler", ler_antes_do_outro)
+    assert asyncio.run(servico.registrar(banco, t))["repetida"]
+    assert len(asyncio.run(ler("SELECT id FROM tentativa"))) == 1
 
 
 def test_corpo_grande_e_recusado(api):

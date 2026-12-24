@@ -1,6 +1,7 @@
 """Fala com o Juno na nuvem ou, sem endereço configurado, com um banco neste computador."""
 
 import asyncio
+import contextlib
 import json
 import os
 import secrets
@@ -33,9 +34,13 @@ def gravar_privado(caminho: Path, dados: object) -> None:
     """Arquivo que só o dono lê: guarda o token e as respostas. Troca de uma vez, para não ficar pela metade."""
     caminho.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     descritor, provisorio = tempfile.mkstemp(dir=caminho.parent, suffix=".tmp")  # já nasce com modo 600
-    with open(descritor, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False)
-    os.replace(provisorio, caminho)
+    try:
+        with open(descritor, "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False)
+        os.replace(provisorio, caminho)
+    except BaseException:
+        os.unlink(provisorio)
+        raise
 
 
 def ler_json(caminho: Path, padrao: object) -> object:
@@ -104,14 +109,16 @@ class Fila:
         respostas, recusas = {}, []
         for arquivo in sorted(self.pasta.glob("*.json")):
             try:
-                tentativa = ler_json(arquivo, None)
-                if tentativa:
-                    respostas[tentativa["id"]] = cliente.pedir("POST", "/api/tentativas", tentativa)
-                    arquivo.unlink(missing_ok=True)
+                tentativa = json.loads(arquivo.read_text(encoding="utf-8"))
+                respostas[tentativa["id"]] = cliente.pedir("POST", "/api/tentativas", tentativa)
+                arquivo.unlink(missing_ok=True)
+            except FileNotFoundError:
+                continue  # outro terminal já enviou esta
             except Recusado as erro:
                 recusas.append(f"{tentativa['cartao_id']}: {erro}")
                 self.recusadas.mkdir(exist_ok=True, mode=0o700)
-                os.replace(arquivo, self.recusadas / arquivo.name)
+                with contextlib.suppress(FileNotFoundError):
+                    os.replace(arquivo, self.recusadas / arquivo.name)
             except Indisponivel:
                 break
         return respostas, recusas

@@ -11,7 +11,9 @@ if ! grep -q '"database_id"' wrangler.jsonc; then
 fi
 wrangler d1 migrations apply juno --remote
 wrangler deploy
-if ! wrangler secret list | grep -q JUNO_TOKEN_HASH; then
+# Em variável: se a listagem falhar, o script para aqui em vez de pedir um segredo novo.
+segredos=$(wrangler secret list)
+if [[ "$segredos" != *JUNO_TOKEN_HASH* ]]; then
   echo "Rode 'juno token --novo', guarde o token e cole abaixo só o JUNO_TOKEN_HASH."
   wrangler secret put JUNO_TOKEN_HASH
 fi

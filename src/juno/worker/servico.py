@@ -2,12 +2,14 @@
 
 import json
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from juno.nucleo.agenda import Tentativa, limitar_nota, refazer
 from juno.nucleo.dia import Atividade, Cartao, montar
 from juno.nucleo.entrevista import avaliar_star, resumir, sortear
 from juno.worker.banco import Banco, Comando, Conflito
+
+PRAZO_DO_SIMULADO = timedelta(minutes=60)  # 45 de treino e uma folga
 
 # Ordem de importação: quem é referenciado vem antes.
 TABELAS = {
@@ -65,6 +67,14 @@ async def cartao(banco: Banco, id: str) -> dict:
 
 async def registrar(banco: Banco, nova: dict) -> dict:
     """Grava a tentativa e refaz a agenda do cartão. Reenviar o mesmo id não muda nada."""
+    try:
+        return await _registrar(banco, nova)
+    except Conflito:
+        # Outro pedido gravou o mesmo id entre a leitura e a escrita: a segunda vez responde como repetida.
+        return await _registrar(banco, nova)
+
+
+async def _registrar(banco: Banco, nova: dict) -> dict:
     c = await cartao(banco, nova["cartao_id"])
     antigas = await banco.ler(
         "SELECT * FROM tentativa WHERE cartao_id = ?1 ->> 'id' ORDER BY dia, criada_em, id",
@@ -72,11 +82,19 @@ async def registrar(banco: Banco, nova: dict) -> dict:
     )
     repetida = next((t for t in antigas if t["id"] == nova["id"]), None)
     if repetida:
-        return {"nota": repetida["nota"], "proxima": c["proxima"], "repetida": True}
+        return {
+            "nota": repetida["nota"],
+            "proxima": c["proxima"],
+            "repetida": True,
+            "simulado": repetida["simulado_id"],
+        }
+    # Vale pelo horário, e não pelo dia: o simulado pode cruzar a meia-noite, e o esquecido não captura o treino.
+    desde = datetime.fromisoformat(nova["criada_em"]) - PRAZO_DO_SIMULADO
     abertos = await banco.ler(
-        """SELECT id FROM simulado WHERE fim IS NULL AND dia = ?1 ->> 'dia'
+        """SELECT id FROM simulado WHERE fim IS NULL AND ?1 ->> 'tipo' != 'relembrar'
+           AND inicio BETWEEN ?1 ->> 'desde' AND ?1 ->> 'criada_em'
            AND ?1 ->> 'cartao_id' IN (SELECT value FROM json_each(cartoes))""",
-        nova,
+        {**nova, "desde": desde.isoformat(timespec="seconds")},
     )
     nova = {
         **nova,
@@ -87,7 +105,7 @@ async def registrar(banco: Banco, nova: dict) -> dict:
     }
     if c["tipo"] == "comportamental":
         await banco.gravar(inserir("tentativa", [nova]))
-        return {"nota": nova["nota"], "proxima": None, "repetida": False}
+        return {"nota": nova["nota"], "proxima": None, "repetida": False, "simulado": nova["simulado_id"]}
     todas = sorted([*antigas, nova], key=lambda t: (t["dia"], t["criada_em"], t["id"]))
     agenda, moveram = refazer(
         [
@@ -114,7 +132,7 @@ async def registrar(banco: Banco, nova: dict) -> dict:
         ),
         inserir("agenda", [linha], atualizar=True),
     )
-    return {"nota": nova["nota"], "proxima": linha["proxima"], "repetida": False}
+    return {"nota": nova["nota"], "proxima": linha["proxima"], "repetida": False, "simulado": nova["simulado_id"]}
 
 
 async def foco(banco: Banco, dia: date) -> list[str]:
